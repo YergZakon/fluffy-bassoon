@@ -1,0 +1,79 @@
+.factor-marketplace-stub {
+  padding: 24px;
+}
+
+.factor-marketplace-stub__card {
+  max-width: 900px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #d9e1ec;
+  border-radius: 24px;
+  box-shadow: 0 20px 45px rgba(28, 43, 68, 0.08);
+  padding: 32px;
+}
+
+.factor-marketplace-stub__eyebrow {
+  display: inline-flex;
+  margin-bottom: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #eafaf5;
+  color: #17795a;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.factor-marketplace-stub__card h2 {
+  margin: 0 0 10px;
+  color: #17324d;
+  font-size: 32px;
+}
+
+.factor-marketplace-stub__card p {
+  margin: 0;
+  color: #5c7088;
+  line-height: 1.6;
+}
+
+.factor-marketplace-stub__notice {
+  margin-top: 20px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #ebf9ef;
+  color: #1d7a43;
+  font-weight: 600;
+}
+
+.factor-marketplace-stub__hint {
+  margin-top: 16px !important;
+}
+
+.factor-marketplace-stub__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.factor-marketplace-stub__primary-link,
+.factor-marketplace-stub__ghost-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 12px 18px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.factor-marketplace-stub__primary-link {
+  background: linear-gradient(135deg, #0c7b93, #155d75);
+  color: #ffffff;
+}
+
+.factor-marketplace-stub__ghost-link {
+  background: #eef4f8;
+  color: #17324d;
+}

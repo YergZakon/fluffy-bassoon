@@ -1,0 +1,32 @@
+@import 'src/assets/styles/colors';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  height: 100%;
+}
+
+.auth-page {
+  &__form-login {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    padding-top: 16px;
+
+    .description {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: $middle-text;
+      margin-bottom: 8px;
+    }
+
+    .link {
+      font-size: 1.6rem;
+      color: $accent-color;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+  }
+}

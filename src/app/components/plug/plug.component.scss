@@ -1,0 +1,21 @@
+
+.plug {
+  width: 100%;
+  max-width: 430px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  &__image {
+    display: inline-block;
+    margin-bottom: 16px;
+  }
+  &__headline {
+    margin-bottom: 8px;
+  }
+  &__description {
+    font-size: 1.6rem;
+    font-weight: 500;
+  }
+}

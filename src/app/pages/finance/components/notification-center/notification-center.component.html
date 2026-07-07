@@ -1,0 +1,151 @@
+<div class="notification-center">
+  <div class="notification-center__hero">
+    <div>
+      <span class="notification-center__eyebrow">{{ 'NOTIFICATION_CENTER.EYEBROW' | translate }}</span>
+      <h2 class="notification-center__title">{{ 'NOTIFICATION_CENTER.TITLE' | translate }}</h2>
+      <p class="notification-center__description">{{ 'NOTIFICATION_CENTER.DESCRIPTION' | translate }}</p>
+    </div>
+  </div>
+
+  <section class="notification-center__filters">
+    <div class="notification-center__section-head">
+      <h3>{{ 'NOTIFICATION_CENTER.FILTERS_TITLE' | translate }}</h3>
+      <p>{{ 'NOTIFICATION_CENTER.FILTERS_HINT' | translate }}</p>
+    </div>
+
+    <div class="notification-center__filter-grid">
+      <label class="notification-center__field">
+        <span>{{ 'NOTIFICATION_CENTER.RECIPIENT_ROLE' | translate }}</span>
+        <select [(ngModel)]="filters.recipientRole">
+          <option value="">{{ 'NOTIFICATION_CENTER.ALL_ROLES' | translate }}</option>
+          <option *ngFor="let recipientRole of recipientRoles" [value]="recipientRole">
+            {{ getRoleKey(recipientRole) | translate }}
+          </option>
+        </select>
+      </label>
+    </div>
+
+    <div class="notification-center__filter-actions">
+      <button type="button" class="notification-center__primary-button" (click)="applyFilter()">
+        {{ 'NOTIFICATION_CENTER.APPLY_FILTERS' | translate }}
+      </button>
+      <button type="button" class="notification-center__ghost-button" (click)="resetFilter()">
+        {{ 'NOTIFICATION_CENTER.RESET_FILTERS' | translate }}
+      </button>
+      <button
+        type="button"
+        class="notification-center__ghost-button"
+        [disabled]="isMarkingAll"
+        (click)="markAllAsRead()">
+        {{ isMarkingAll ? ('NOTIFICATION_CENTER.MARKING_ALL' | translate) : ('NOTIFICATION_CENTER.MARK_ALL_AS_READ' | translate) }}
+      </button>
+    </div>
+  </section>
+
+  <div class="notification-center__state" *ngIf="isLoading">
+    <h3>{{ 'NOTIFICATION_CENTER.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'NOTIFICATION_CENTER.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="notification-center__state notification-center__state--danger" *ngIf="!isLoading && hasError">
+    <h3>{{ 'NOTIFICATION_CENTER.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'NOTIFICATION_CENTER.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="notification-center__state" *ngIf="!isLoading && !hasError && !notifications.length">
+    <h3>{{ 'NOTIFICATION_CENTER.EMPTY_TITLE' | translate }}</h3>
+    <p>{{ 'NOTIFICATION_CENTER.EMPTY_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="notification-center__list" *ngIf="!isLoading && !hasError && notifications.length">
+    <article
+      class="notification-center__card"
+      [class.notification-center__card--unread]="isUnread(notification)"
+      *ngFor="let notification of notifications; trackBy: trackByNotificationId">
+      <div class="notification-center__card-head">
+        <div class="notification-center__badge-group">
+          <span class="notification-center__badge notification-center__badge--accent">
+            {{ getTypeKey(notification.type) | translate }}
+          </span>
+          <span class="notification-center__badge">
+            {{ getRoleKey(notification.recipientRole) | translate }}
+          </span>
+          <span class="notification-center__badge notification-center__badge--unread" *ngIf="isUnread(notification)">
+            {{ 'NOTIFICATION_CENTER.UNREAD' | translate }}
+          </span>
+        </div>
+
+        <strong class="notification-center__date">
+          {{ notification.createdAt | date:'dd.MM.yyyy HH:mm' }}
+        </strong>
+      </div>
+
+      <h3 class="notification-center__card-title">
+        {{ (notification.titleKey || 'NOTIFICATION_CENTER.CONTENT.DEFAULT.TITLE') | translate: notification.params }}
+      </h3>
+      <p class="notification-center__card-body">
+        {{ (notification.bodyKey || 'NOTIFICATION_CENTER.CONTENT.DEFAULT.BODY') | translate: notification.params }}
+      </p>
+
+      <div class="notification-center__meta-grid">
+        <div class="notification-center__meta-item" *ngIf="notification.applicationId">
+          <span>{{ 'NOTIFICATION_CENTER.APPLICATION_ID' | translate }}</span>
+          <strong>{{ notification.applicationId }}</strong>
+        </div>
+
+        <div class="notification-center__meta-item" *ngIf="notification.offerId">
+          <span>{{ 'NOTIFICATION_CENTER.OFFER_ID' | translate }}</span>
+          <strong>{{ notification.offerId }}</strong>
+        </div>
+
+        <div class="notification-center__meta-item" *ngIf="notification.matchId">
+          <span>{{ 'NOTIFICATION_CENTER.MATCH_ID' | translate }}</span>
+          <strong>{{ notification.matchId }}</strong>
+        </div>
+
+        <div class="notification-center__meta-item" *ngIf="notification.readAt">
+          <span>{{ 'NOTIFICATION_CENTER.READ_AT' | translate }}</span>
+          <strong>{{ notification.readAt | date:'dd.MM.yyyy HH:mm' }}</strong>
+        </div>
+      </div>
+
+      <div class="notification-center__actions">
+        <button
+          *ngIf="notification.deepLink"
+          type="button"
+          class="notification-center__primary-button"
+          (click)="openNotification(notification)">
+          {{ 'NOTIFICATION_CENTER.OPEN_ENTITY' | translate }}
+        </button>
+
+        <button
+          *ngIf="isUnread(notification)"
+          type="button"
+          class="notification-center__ghost-button"
+          (click)="markAsRead(notification)">
+          {{ 'NOTIFICATION_CENTER.MARK_AS_READ' | translate }}
+        </button>
+      </div>
+    </article>
+  </div>
+
+  <div class="notification-center__pagination" *ngIf="!isLoading && !hasError && notifications.length && pageable">
+    <button
+      type="button"
+      class="notification-center__ghost-button"
+      [disabled]="pageable.first"
+      (click)="openPreviousPage()">
+      {{ 'NOTIFICATION_CENTER.PREV_PAGE' | translate }}
+    </button>
+
+    <span>{{ 'NOTIFICATION_CENTER.PAGE_STATUS' | translate:{ page: getPageNumber(), total: getTotalPages() } }}</span>
+
+    <button
+      type="button"
+      class="notification-center__ghost-button"
+      [disabled]="pageable.last"
+      (click)="openNextPage()">
+      {{ 'NOTIFICATION_CENTER.NEXT_PAGE' | translate }}
+    </button>
+  </div>
+</div>

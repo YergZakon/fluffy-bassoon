@@ -1,0 +1,73 @@
+<div class="factor-offers">
+  <div class="factor-offers__hero">
+    <div>
+      <span class="factor-offers__eyebrow">{{ 'FACTOR_OFFERS_LIST.EYEBROW' | translate }}</span>
+      <h2 class="factor-offers__title">{{ 'FACTOR_OFFERS_LIST.TITLE' | translate }}</h2>
+      <p class="factor-offers__description">{{ 'FACTOR_OFFERS_LIST.DESCRIPTION' | translate }}</p>
+    </div>
+
+    <div class="factor-offers__hero-actions">
+      <a routerLink="/factor/marketplace" class="factor-offers__hero-link">
+        {{ 'FACTOR_OFFERS_LIST.OPEN_MARKETPLACE' | translate }}
+      </a>
+      <a routerLink="/request" class="factor-offers__hero-link factor-offers__hero-link--secondary">
+        {{ 'FACTOR_OFFERS_LIST.BACK_TO_REQUEST' | translate }}
+      </a>
+    </div>
+  </div>
+
+  <div class="factor-offers__state" *ngIf="isLoading">
+    <h3>{{ 'FACTOR_OFFERS_LIST.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_OFFERS_LIST.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="factor-offers__state factor-offers__state--danger" *ngIf="accessDenied">
+    <h3>{{ 'FACTOR_OFFERS_LIST.ACCESS_DENIED_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_OFFERS_LIST.ACCESS_DENIED_DESCRIPTION' | translate }}</p>
+    <a routerLink="/factor/verification-status" class="factor-offers__inline-link">
+      {{ 'FACTOR_OFFERS_LIST.OPEN_VERIFICATION' | translate }}
+    </a>
+  </div>
+
+  <div class="factor-offers__state factor-offers__state--danger" *ngIf="!isLoading && hasError">
+    <h3>{{ 'FACTOR_OFFERS_LIST.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_OFFERS_LIST.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="factor-offers__state" *ngIf="!isLoading && !hasError && !accessDenied && !offers.length">
+    <h3>{{ 'FACTOR_OFFERS_LIST.EMPTY_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_OFFERS_LIST.EMPTY_DESCRIPTION' | translate }}</p>
+    <a routerLink="/factor/marketplace" class="factor-offers__inline-link">
+      {{ 'FACTOR_OFFERS_LIST.EMPTY_ACTION' | translate }}
+    </a>
+  </div>
+
+  <div class="factor-offers__grid" *ngIf="!isLoading && !hasError && !accessDenied && offers.length">
+    <a class="factor-offers__card" *ngFor="let offer of offers" [routerLink]="['/factor/offers', offer.id]">
+      <div class="factor-offers__card-head">
+        <span>{{ getOfferStatusKey(offer.status) | translate }}</span>
+        <strong *ngIf="offer.commissionPercent !== undefined && offer.commissionPercent !== null">
+          {{ offer.commissionPercent }}%
+        </strong>
+      </div>
+
+      <h3>{{ offer.applicationTitle || ('FACTOR_OFFERS_LIST.UNTITLED' | translate) }}</h3>
+      <p>{{ offer.conditionsText || ('FACTOR_OFFERS_LIST.NO_CONDITIONS' | translate) }}</p>
+
+      <div class="factor-offers__meta">
+        <span *ngIf="offer.offeredAmount !== undefined && offer.offeredAmount !== null">
+          {{ 'FACTOR_OFFERS_LIST.OFFERED_AMOUNT' | translate }}: {{ offer.offeredAmount | number:'1.0-2' }}
+        </span>
+        <span *ngIf="offer.validUntil">
+          {{ 'FACTOR_OFFERS_LIST.VALID_UNTIL' | translate }}: {{ offer.validUntil | date:'dd.MM.yyyy HH:mm' }}
+        </span>
+        <span *ngIf="offer.applicationStatus">
+          {{ 'FACTOR_OFFERS_LIST.APPLICATION_STATUS' | translate }}: {{ getApplicationStatusKey(offer.applicationStatus) | translate }}
+        </span>
+        <span *ngIf="offer.contractOriginalFileName">
+          {{ 'FACTOR_OFFERS_LIST.CONTRACT_FILE' | translate }}: {{ offer.contractOriginalFileName }}
+        </span>
+      </div>
+    </a>
+  </div>
+</div>

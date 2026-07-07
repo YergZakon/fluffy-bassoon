@@ -1,0 +1,49 @@
+@import "src/assets/styles/colors";
+
+.input-block {
+  display: block;
+  position: relative;
+
+  &__input {
+    width: 100%;
+    padding: 14px 24px;
+    border-radius: 8px;
+    border: 1px solid $border-input;
+    background-color: $light-color;
+    font-size: 1.6rem;
+    color: $input-text;
+    transition: .3s all;
+
+    &:hover {
+      border: 1px solid $input-hover;
+    }
+
+    &:focus {
+      background-color: $light-color;
+      border: 1px solid $input-focus;
+    }
+
+    &:disabled {
+      background-color: $select-bg;
+    }
+  }
+
+  .input-block__error {
+    display: none;
+  }
+
+  &.error {
+    .input-block__input {
+      border: 1px solid $input-error;
+    }
+
+    .input-block__error {
+      display: block;
+      color: $input-error;
+      position: absolute;
+      top: 100%;
+      left: 0;
+    }
+
+  }
+}

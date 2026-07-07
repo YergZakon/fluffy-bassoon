@@ -1,0 +1,160 @@
+<div class="admin-audit">
+  <div class="admin-audit__hero">
+    <div>
+      <span class="admin-audit__eyebrow">{{ 'ADMIN_AUDIT.EYEBROW' | translate }}</span>
+      <h2 class="admin-audit__title">{{ 'ADMIN_AUDIT.TITLE' | translate }}</h2>
+      <p class="admin-audit__description">{{ 'ADMIN_AUDIT.DESCRIPTION' | translate }}</p>
+    </div>
+  </div>
+
+  <section class="admin-audit__filters">
+    <div class="admin-audit__section-head">
+      <h3>{{ 'ADMIN_AUDIT.FILTERS_TITLE' | translate }}</h3>
+      <p>{{ 'ADMIN_AUDIT.FILTERS_HINT' | translate }}</p>
+    </div>
+
+    <div class="admin-audit__filter-grid">
+      <label class="admin-audit__field">
+        <span>{{ 'ADMIN_AUDIT.ENTITY_TYPE' | translate }}</span>
+        <select [(ngModel)]="filters.entityType">
+          <option value="">{{ 'ADMIN_AUDIT.ALL_ENTITY_TYPES' | translate }}</option>
+          <option *ngFor="let entityType of entityTypes" [value]="entityType">
+            {{ getEntityTypeKey(entityType) | translate }}
+          </option>
+        </select>
+      </label>
+
+      <label class="admin-audit__field">
+        <span>{{ 'ADMIN_AUDIT.ACTION' | translate }}</span>
+        <select [(ngModel)]="filters.action">
+          <option value="">{{ 'ADMIN_AUDIT.ALL_ACTIONS' | translate }}</option>
+          <option *ngFor="let action of actions" [value]="action">
+            {{ getActionKey(action) | translate }}
+          </option>
+        </select>
+      </label>
+
+      <label class="admin-audit__field">
+        <span>{{ 'ADMIN_AUDIT.ACTOR_ROLE' | translate }}</span>
+        <select [(ngModel)]="filters.actorRole">
+          <option value="">{{ 'ADMIN_AUDIT.ALL_ROLES' | translate }}</option>
+          <option *ngFor="let actorRole of actorRoles" [value]="actorRole">
+            {{ getActorRoleKey(actorRole) | translate }}
+          </option>
+        </select>
+      </label>
+
+      <label class="admin-audit__field">
+        <span>{{ 'ADMIN_AUDIT.ACTOR_EMAIL' | translate }}</span>
+        <input type="text" [(ngModel)]="filters.actorEmail">
+      </label>
+    </div>
+
+    <div class="admin-audit__filter-actions">
+      <button type="button" class="admin-audit__primary-button" (click)="applyFilters()">
+        {{ 'ADMIN_AUDIT.APPLY_FILTERS' | translate }}
+      </button>
+      <button type="button" class="admin-audit__ghost-button" (click)="resetFilters()">
+        {{ 'ADMIN_AUDIT.RESET_FILTERS' | translate }}
+      </button>
+    </div>
+  </section>
+
+  <div class="admin-audit__state" *ngIf="isLoading">
+    <h3>{{ 'ADMIN_AUDIT.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_AUDIT.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-audit__state admin-audit__state--danger" *ngIf="accessDenied">
+    <h3>{{ 'ADMIN_AUDIT.ACCESS_DENIED_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_AUDIT.ACCESS_DENIED_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-audit__state admin-audit__state--danger" *ngIf="!isLoading && hasError">
+    <h3>{{ 'ADMIN_AUDIT.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_AUDIT.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-audit__state" *ngIf="!isLoading && !hasError && !accessDenied && !logs.length">
+    <h3>{{ 'ADMIN_AUDIT.EMPTY_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_AUDIT.EMPTY_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-audit__list" *ngIf="!isLoading && !hasError && !accessDenied && logs.length">
+    <article class="admin-audit__card" *ngFor="let log of logs; trackBy: trackByLogId">
+      <div class="admin-audit__card-head">
+        <div class="admin-audit__badge-group">
+          <span class="admin-audit__badge">{{ getEntityTypeKey(log.entityType) | translate }}</span>
+          <span class="admin-audit__badge admin-audit__badge--accent">{{ getActionKey(log.action) | translate }}</span>
+        </div>
+
+        <strong class="admin-audit__date">
+          {{ log.createdAt | date:'dd.MM.yyyy HH:mm' }}
+        </strong>
+      </div>
+
+      <div class="admin-audit__meta-grid">
+        <div class="admin-audit__meta-item">
+          <span>{{ 'ADMIN_AUDIT.ACTOR_ROLE' | translate }}</span>
+          <strong>{{ getActorRoleKey(log.actorRole) | translate }}</strong>
+        </div>
+
+        <div class="admin-audit__meta-item">
+          <span>{{ 'ADMIN_AUDIT.ACTOR_EMAIL' | translate }}</span>
+          <strong>{{ log.actorEmail || ('ADMIN_AUDIT.SYSTEM_ACTOR' | translate) }}</strong>
+        </div>
+
+        <div class="admin-audit__meta-item" *ngIf="log.actorUserId !== undefined && log.actorUserId !== null">
+          <span>{{ 'ADMIN_AUDIT.ACTOR_USER_ID' | translate }}</span>
+          <strong>{{ log.actorUserId }}</strong>
+        </div>
+
+        <div class="admin-audit__meta-item" *ngIf="log.entityId">
+          <span>{{ 'ADMIN_AUDIT.ENTITY_ID' | translate }}</span>
+          <strong>{{ log.entityId }}</strong>
+        </div>
+      </div>
+
+      <div class="admin-audit__payload">
+        <div class="admin-audit__section-head admin-audit__section-head--compact">
+          <h3>{{ 'ADMIN_AUDIT.PAYLOAD_TITLE' | translate }}</h3>
+        </div>
+
+        <ng-container *ngIf="getPayloadItems(log) as payloadItems">
+          <div class="admin-audit__payload-grid" *ngIf="payloadItems.length; else emptyPayload">
+            <div class="admin-audit__payload-item" *ngFor="let item of payloadItems">
+              <span>{{ item.key }}</span>
+              <strong>{{ formatPayloadValue(item.value) }}</strong>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-template #emptyPayload>
+          <p class="admin-audit__empty-payload">
+            {{ 'ADMIN_AUDIT.PAYLOAD_EMPTY' | translate }}
+          </p>
+        </ng-template>
+      </div>
+    </article>
+  </div>
+
+  <div class="admin-audit__pagination" *ngIf="!isLoading && !hasError && !accessDenied && logs.length && pageable">
+    <button
+      type="button"
+      class="admin-audit__ghost-button"
+      [disabled]="pageable.first"
+      (click)="openPreviousPage()">
+      {{ 'ADMIN_AUDIT.PREV_PAGE' | translate }}
+    </button>
+
+    <span>{{ 'ADMIN_AUDIT.PAGE_STATUS' | translate:{ page: getPageNumber(), total: getTotalPages() } }}</span>
+
+    <button
+      type="button"
+      class="admin-audit__ghost-button"
+      [disabled]="pageable.last"
+      (click)="openNextPage()">
+      {{ 'ADMIN_AUDIT.NEXT_PAGE' | translate }}
+    </button>
+  </div>
+</div>

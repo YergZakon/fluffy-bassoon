@@ -1,0 +1,28 @@
+<div
+  [class.active]="isOpen"
+  class="custom-select">
+  <label
+    [class.error]="errorText"
+    (click)="openSelect()"
+    class="input-block">
+    <input
+      [class.disabled]="!isDisable"
+      [value]="selectedValue?.nameRu ?? ''"
+      [placeholder]="placeholder"
+      readonly
+      type="text"
+      class="input-block__input">
+    <img src="assets/img/arrow-down.svg" alt="Arrow" class="input-block__icon">
+    <span class="input-block__error">{{errorText}}</span>
+  </label>
+  <ul class="custom-select__list">
+    <li
+      *ngFor="let item of list"
+      [class.active]="selectedValue?.id === item.id"
+      (click)="setValue(item)"
+      class="custom-select__list-item">
+      {{item.nameRu}}
+    </li>
+  </ul>
+</div>
+

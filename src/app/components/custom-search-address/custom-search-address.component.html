@@ -1,0 +1,37 @@
+<div
+  [class.active]="isOpen"
+  class="custom-search">
+  <label
+    (click)="openSelect()"
+    class="input-block">
+    <input
+      [value]="selectedValue?.displayValue"
+      [placeholder]="placeholder"
+      [disabled]="!isDisable"
+      readonly
+      type="text"
+      class="input-block__input">
+    <img src="assets/img/arrow-down.svg" alt="Arrow" class="input-block__icon">
+  </label>
+  <div class="custom-search__search-block">
+    <label
+      class="input-block">
+      <input
+        [(ngModel)]="searchWord"
+        (input)="search()"
+        [placeholder]="'HISTORY.SEARCH' | translate"
+        type="text"
+        class="input-block__input search">
+      <img src="assets/img/search-normal.svg" alt="Search" class="input-block__icon search">
+    </label>
+  </div>
+  <ul class="custom-search__list">
+    <li
+      *ngFor="let item of resultList"
+      [class.active]="item.value === selectedValue?.value"
+      (click)="setValue(item)"
+      class="custom-search__list-item">
+      {{ item.displayValue }}
+    </li>
+  </ul>
+</div>

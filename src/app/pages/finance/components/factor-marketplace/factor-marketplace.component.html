@@ -1,0 +1,129 @@
+<div class="factor-market">
+  <div class="factor-market__hero">
+    <div>
+      <span class="factor-market__eyebrow">{{ 'FACTOR_MARKETPLACE.EYEBROW' | translate }}</span>
+      <h2 class="factor-market__title">{{ 'FACTOR_MARKETPLACE.TITLE' | translate }}</h2>
+      <p class="factor-market__description">{{ 'FACTOR_MARKETPLACE.DESCRIPTION' | translate }}</p>
+    </div>
+
+    <div class="factor-market__hero-actions">
+      <a routerLink="/request" class="factor-market__hero-link factor-market__hero-link--secondary">
+        {{ 'FACTOR_MARKETPLACE.BACK_TO_REQUEST' | translate }}
+      </a>
+      <a routerLink="/factor/offers" class="factor-market__hero-link">
+        {{ 'FACTOR_MARKETPLACE.OPEN_OFFERS' | translate }}
+      </a>
+    </div>
+  </div>
+
+  <div class="factor-market__panel">
+    <div class="factor-market__filters">
+      <label class="factor-market__field">
+        <span>{{ 'FACTOR_MARKETPLACE.FILTERS.REGION' | translate }}</span>
+        <input type="text" [(ngModel)]="filters.regionCode" name="regionCode">
+      </label>
+
+      <label class="factor-market__field">
+        <span>{{ 'FACTOR_MARKETPLACE.FILTERS.CASE_STAGE' | translate }}</span>
+        <input type="text" [(ngModel)]="filters.caseStage" name="caseStage">
+      </label>
+
+      <label class="factor-market__field">
+        <span>{{ 'FACTOR_MARKETPLACE.FILTERS.REQUESTED_FROM' | translate }}</span>
+        <input type="number" [(ngModel)]="filters.requestedAmountFrom" name="requestedAmountFrom" min="0" step="0.01">
+      </label>
+
+      <label class="factor-market__field">
+        <span>{{ 'FACTOR_MARKETPLACE.FILTERS.REQUESTED_TO' | translate }}</span>
+        <input type="number" [(ngModel)]="filters.requestedAmountTo" name="requestedAmountTo" min="0" step="0.01">
+      </label>
+
+      <label class="factor-market__field">
+        <span>{{ 'FACTOR_MARKETPLACE.FILTERS.SORT' | translate }}</span>
+        <select [(ngModel)]="filters.sort" name="sort">
+          <option value="NEWEST">{{ 'FACTOR_MARKETPLACE.SORT.NEWEST' | translate }}</option>
+          <option value="EXPIRING_SOON">{{ 'FACTOR_MARKETPLACE.SORT.EXPIRING_SOON' | translate }}</option>
+          <option value="REQUESTED_AMOUNT_DESC">{{ 'FACTOR_MARKETPLACE.SORT.REQUESTED_AMOUNT_DESC' | translate }}</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="factor-market__filter-actions">
+      <button type="button" class="factor-market__primary-button" (click)="applyFilters()">
+        {{ 'FACTOR_MARKETPLACE.APPLY_FILTERS' | translate }}
+      </button>
+      <button type="button" class="factor-market__ghost-button" (click)="resetFilters()">
+        {{ 'FACTOR_MARKETPLACE.RESET_FILTERS' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <div class="factor-market__state" *ngIf="isLoading">
+    <h3>{{ 'FACTOR_MARKETPLACE.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_MARKETPLACE.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="factor-market__state factor-market__state--danger" *ngIf="accessDenied">
+    <h3>{{ 'FACTOR_MARKETPLACE.ACCESS_DENIED_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_MARKETPLACE.ACCESS_DENIED_DESCRIPTION' | translate }}</p>
+    <a routerLink="/factor/verification-status" class="factor-market__inline-link">
+      {{ 'FACTOR_MARKETPLACE.OPEN_VERIFICATION' | translate }}
+    </a>
+  </div>
+
+  <div class="factor-market__state factor-market__state--danger" *ngIf="!isLoading && hasError">
+    <h3>{{ 'FACTOR_MARKETPLACE.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_MARKETPLACE.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="factor-market__state" *ngIf="!isLoading && !hasError && !accessDenied && !applications.length">
+    <h3>{{ 'FACTOR_MARKETPLACE.EMPTY_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_MARKETPLACE.EMPTY_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="factor-market__meta" *ngIf="!isLoading && !hasError && !accessDenied && applications.length">
+    <span>{{ 'FACTOR_MARKETPLACE.RESULTS_COUNT' | translate:{ count: totalElements } }}</span>
+    <span>{{ 'FACTOR_MARKETPLACE.PAGE' | translate }} {{ getCurrentPageLabel() }} / {{ totalPages }}</span>
+  </div>
+
+  <div class="factor-market__grid" *ngIf="!isLoading && !hasError && !accessDenied && applications.length">
+    <a class="factor-market__card" *ngFor="let application of applications" [routerLink]="['/factor/applications', application.id]">
+      <div class="factor-market__card-head">
+        <span>{{ getStatusKey(application.status) | translate }}</span>
+        <strong *ngIf="application.winProbability !== undefined && application.winProbability !== null">
+          {{ application.winProbability }}%
+        </strong>
+      </div>
+
+      <h3>{{ application.publicTitle }}</h3>
+      <p>{{ application.summaryTeaser || ('FACTOR_MARKETPLACE.NO_SUMMARY' | translate) }}</p>
+
+      <div class="factor-market__stats">
+        <span *ngIf="application.requestedAmount !== undefined && application.requestedAmount !== null">
+          {{ 'FACTOR_MARKETPLACE.REQUESTED_AMOUNT' | translate }}: {{ application.requestedAmount | number:'1.0-2' }}
+        </span>
+        <span *ngIf="application.claimAmount !== undefined && application.claimAmount !== null">
+          {{ 'FACTOR_MARKETPLACE.CLAIM_AMOUNT' | translate }}: {{ application.claimAmount | number:'1.0-2' }}
+        </span>
+        <span *ngIf="application.regionCode">
+          {{ 'FACTOR_MARKETPLACE.REGION' | translate }}: {{ application.regionCode }}
+        </span>
+        <span *ngIf="application.caseStage">
+          {{ 'FACTOR_MARKETPLACE.CASE_STAGE' | translate }}: {{ application.caseStage }}
+        </span>
+        <span *ngIf="application.publicationExpiresAt">
+          {{ 'FACTOR_MARKETPLACE.EXPIRES_AT' | translate }}: {{ application.publicationExpiresAt | date:'dd.MM.yyyy HH:mm' }}
+        </span>
+      </div>
+    </a>
+  </div>
+
+  <div class="factor-market__pagination" *ngIf="!isLoading && !hasError && !accessDenied && hasPagination()">
+    <button type="button" class="factor-market__ghost-button" [disabled]="page === 0" (click)="goToPreviousPage()">
+      {{ 'FACTOR_MARKETPLACE.PREVIOUS_PAGE' | translate }}
+    </button>
+    <button type="button" class="factor-market__ghost-button" [disabled]="page + 1 >= totalPages" (click)="goToNextPage()">
+      {{ 'FACTOR_MARKETPLACE.NEXT_PAGE' | translate }}
+    </button>
+  </div>
+</div>

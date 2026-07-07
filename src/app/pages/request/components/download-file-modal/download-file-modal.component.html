@@ -1,0 +1,26 @@
+<div
+  *ngIf="files"
+  class="file-download">
+  <h2 class="file-download__title">{{'REQUEST.PREVIEW' | translate}}</h2>
+  <div class="file-download__iframe">
+    {{text}}
+  </div>
+  <div class="file-download__btn-block">
+    <button
+      (click)="downloadTxtFile(files)"
+      class="btn btn-accent btn-icon"
+    >
+      <img src="assets/img/download.svg" alt="Download">
+      <span>{{'REQUEST.DOC_DOWNLOAD' | translate}}</span>
+      txt
+    </button>
+    <button
+      (click)="downloadPdfFile(files)"
+      class="btn btn-accent btn-icon"
+    >
+      <img src="assets/img/download.svg" alt="Download">
+      <span>{{'REQUEST.DOC_DOWNLOAD' | translate}}</span>
+       pdf
+    </button>
+  </div>
+</div>

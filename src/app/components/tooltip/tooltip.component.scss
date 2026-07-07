@@ -1,0 +1,60 @@
+@import "src/assets/styles/colors";
+
+:host {
+  display: inline-block;
+  margin: 0 4px;
+  position: relative;
+  z-index: 10;
+  @media screen and (max-width: 768px) {
+    display: none;
+  }
+}
+
+.tooltip {
+  display: flex;
+  align-items: center;
+  position: relative;
+  cursor: pointer;
+
+  &__icon {
+    width: 20px;
+    height: 20px;
+    display: block;
+    position: relative;
+
+    &:hover {
+      .tooltip__content {
+        width: 420px;
+        height: auto;
+        padding: 12px 16px;
+        z-index: 10;
+        opacity: 1;
+      }
+
+      .tooltip__icon-image {
+        transition: .3s all;
+
+        path {
+          fill: #0a0a0a;
+        }
+      }
+    }
+  }
+
+  &__content {
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    border-radius: 10px;
+    box-shadow: 0 0 50px 0 rgba(2, 54, 54, 0.12);
+    z-index: -10;
+    opacity: 0;
+    transition: .3s opacity;
+    background-color: $light-color;
+    color: $middle-text;
+  }
+}

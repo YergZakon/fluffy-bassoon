@@ -1,0 +1,47 @@
+<div class="custom-input">
+  <div
+    (click)="isOpen = !isOpen"
+    class="custom-input__head">
+    <div class="custom-input__head-left">
+      <img
+        *ngIf="!errorMessage && value"
+        src="assets/img/tick-circle.svg" class="icon">
+      <img
+        *ngIf="isTouched && errorMessage"
+        src="assets/img/circle-alert.svg" class="icon">
+      <img
+        *ngIf="(!value || errorMessage) && !isTouched || (!value && !errorMessage)"
+        src="assets/img/question.svg" class="icon">
+      <p class="text">
+        {{question}}
+        <span
+          *ngIf="isRequired"
+          class="text__required">
+          *
+        </span>
+      </p>
+    </div>
+    <div class="custom-input__head-right">
+      <img
+        [class.open]="isOpen"
+        src="assets/img/arrow-accordion.svg"
+        class="icon">
+    </div>
+  </div>
+
+  <div
+    [class.open]="isOpen"
+    class="custom-input__body">
+    <textarea
+      #ta
+      rows="1"
+      class="custom-input__body-input"
+      placeholder="Введите ответ"
+      [mask]="mask"
+      [(ngModel)]="value"
+      (ngModelChange)="onAnswerInput($event)"
+      (blur)="markTouched()"
+    ></textarea>
+    <span class="custom-input__body-error">{{errorMessage}}</span>
+  </div>
+</div>

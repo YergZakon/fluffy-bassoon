@@ -1,0 +1,24 @@
+<div class="question-form">
+  <h2 class="question-form__title">{{'REQUEST.GENERATE_DOC' | translate}}</h2>
+
+  <form [formGroup]="form" class="question-form__body">
+    <div *ngFor="let item of fields" class="question-form__body-line">
+      <app-question-custom-input
+        [formControlName]="item.id.toString()"
+        [question]="item.question"
+        [type]="item.type"
+        [isRequired]="item.is_required">
+      </app-question-custom-input>
+    </div>
+  </form>
+
+  <div class="question-form__btn">
+    <button
+      class="btn btn-accent btn-icon"
+      [disabled]="form.invalid"
+      (click)="submit()">
+      <img src="assets/img/download-arrow.svg" alt="Arrow">
+      {{'REQUEST.CREATE' | translate}}
+    </button>
+  </div>
+</div>

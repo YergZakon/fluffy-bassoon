@@ -1,0 +1,344 @@
+<div class="admin-email-deliveries">
+  <div class="admin-email-deliveries__hero">
+    <div>
+      <span class="admin-email-deliveries__eyebrow">{{ 'ADMIN_EMAIL_DELIVERIES.EYEBROW' | translate }}</span>
+      <h2 class="admin-email-deliveries__title">{{ 'ADMIN_EMAIL_DELIVERIES.TITLE' | translate }}</h2>
+      <p class="admin-email-deliveries__description">{{ 'ADMIN_EMAIL_DELIVERIES.DESCRIPTION' | translate }}</p>
+    </div>
+  </div>
+
+  <section class="admin-email-deliveries__summary">
+    <div class="admin-email-deliveries__section-head">
+      <h3>{{ 'ADMIN_EMAIL_DELIVERIES.SUMMARY_TITLE' | translate }}</h3>
+      <p>{{ 'ADMIN_EMAIL_DELIVERIES.SUMMARY_HINT' | translate }}</p>
+    </div>
+
+    <div class="admin-email-deliveries__state" *ngIf="summaryLoading">
+      <h3>{{ 'ADMIN_EMAIL_DELIVERIES.SUMMARY_LOADING_TITLE' | translate }}</h3>
+      <p>{{ 'ADMIN_EMAIL_DELIVERIES.SUMMARY_LOADING_DESCRIPTION' | translate }}</p>
+    </div>
+
+    <div class="admin-email-deliveries__state admin-email-deliveries__state--danger" *ngIf="!summaryLoading && summaryError">
+      <h3>{{ 'ADMIN_EMAIL_DELIVERIES.SUMMARY_ERROR_TITLE' | translate }}</h3>
+      <p>{{ 'ADMIN_EMAIL_DELIVERIES.SUMMARY_ERROR_DESCRIPTION' | translate }}</p>
+    </div>
+
+    <div class="admin-email-deliveries__summary-grid" *ngIf="!summaryLoading && !summaryError && summary">
+      <article
+        class="admin-email-deliveries__summary-card"
+        *ngFor="let card of getSummaryCards()"
+        [class]="getSummaryCardClass(card.tone)">
+        <span>{{ getSummaryLabelKey(card.key) | translate }}</span>
+        <strong>{{ card.value }}</strong>
+      </article>
+    </div>
+
+    <div class="admin-email-deliveries__section-head admin-email-deliveries__section-head--compact" *ngIf="!summaryLoading && !summaryError && summary">
+      <h3>{{ 'ADMIN_EMAIL_DELIVERIES.RECENT_SUMMARY_TITLE' | translate:{ hours: summary.recentWindowHours } }}</h3>
+      <p>{{ 'ADMIN_EMAIL_DELIVERIES.RECENT_SUMMARY_HINT' | translate }}</p>
+    </div>
+
+    <div class="admin-email-deliveries__summary-grid admin-email-deliveries__summary-grid--compact" *ngIf="!summaryLoading && !summaryError && summary">
+      <button
+        type="button"
+        class="admin-email-deliveries__summary-card admin-email-deliveries__summary-card--compact admin-email-deliveries__summary-card--action"
+        *ngFor="let card of getRecentSummaryCards()"
+        [class]="getSummaryCardClass(card.tone)"
+        (click)="applyRecentQuickFilter(card.quickFilter)">
+        <span>{{ getRecentSummaryLabelKey(card.key) | translate }}</span>
+        <strong>{{ card.value }}</strong>
+        <small>{{ 'ADMIN_EMAIL_DELIVERIES.RECENT_SUMMARY_CLICK_HINT' | translate }}</small>
+      </button>
+    </div>
+  </section>
+
+  <section class="admin-email-deliveries__filters">
+    <div class="admin-email-deliveries__section-head">
+      <h3>{{ 'ADMIN_EMAIL_DELIVERIES.FILTERS_TITLE' | translate }}</h3>
+      <p>{{ 'ADMIN_EMAIL_DELIVERIES.FILTERS_HINT' | translate }}</p>
+    </div>
+
+    <div class="admin-email-deliveries__filter-grid">
+      <label class="admin-email-deliveries__field">
+        <span>{{ 'ADMIN_EMAIL_DELIVERIES.STATUS' | translate }}</span>
+        <select [(ngModel)]="filters.status">
+          <option value="">{{ 'ADMIN_EMAIL_DELIVERIES.ALL_STATUSES' | translate }}</option>
+          <option *ngFor="let status of statuses" [value]="status">
+            {{ getStatusKey(status) | translate }}
+          </option>
+        </select>
+      </label>
+
+      <label class="admin-email-deliveries__field">
+        <span>{{ 'ADMIN_EMAIL_DELIVERIES.RECIPIENT_ROLE' | translate }}</span>
+        <select [(ngModel)]="filters.recipientRole">
+          <option value="">{{ 'ADMIN_EMAIL_DELIVERIES.ALL_ROLES' | translate }}</option>
+          <option *ngFor="let recipientRole of recipientRoles" [value]="recipientRole">
+            {{ getRoleKey(recipientRole) | translate }}
+          </option>
+        </select>
+      </label>
+
+      <label class="admin-email-deliveries__field">
+        <span>{{ 'ADMIN_EMAIL_DELIVERIES.TYPE' | translate }}</span>
+        <select [(ngModel)]="filters.type">
+          <option value="">{{ 'ADMIN_EMAIL_DELIVERIES.ALL_TYPES' | translate }}</option>
+          <option *ngFor="let type of types" [value]="type">
+            {{ getTypeKey(type) | translate }}
+          </option>
+        </select>
+      </label>
+
+      <label class="admin-email-deliveries__field">
+        <span>{{ 'ADMIN_EMAIL_DELIVERIES.FAILURE_REASON_CODE' | translate }}</span>
+        <select [(ngModel)]="filters.failureReasonCode">
+          <option value="">{{ 'ADMIN_EMAIL_DELIVERIES.ALL_REASON_CODES' | translate }}</option>
+          <option *ngFor="let reasonCode of failureReasonCodes" [value]="reasonCode">
+            {{ getReasonCodeKey(reasonCode) | translate }}
+          </option>
+        </select>
+      </label>
+
+      <label class="admin-email-deliveries__field">
+        <span>{{ 'ADMIN_EMAIL_DELIVERIES.SORT' | translate }}</span>
+        <select [(ngModel)]="filters.sort">
+          <option *ngFor="let sort of sorts" [value]="sort">
+            {{ getSortKey(sort) | translate }}
+          </option>
+        </select>
+      </label>
+
+      <label class="admin-email-deliveries__field">
+        <span>{{ 'ADMIN_EMAIL_DELIVERIES.UPDATED_WITHIN_HOURS' | translate }}</span>
+        <input type="number" min="1" [(ngModel)]="filters.updatedWithinHours">
+        <small>{{ 'ADMIN_EMAIL_DELIVERIES.UPDATED_WITHIN_HOURS_HINT' | translate }}</small>
+      </label>
+
+      <label class="admin-email-deliveries__check-field">
+        <input type="checkbox" [(ngModel)]="filters.hasFailureReason">
+        <div>
+          <span>{{ 'ADMIN_EMAIL_DELIVERIES.HAS_FAILURE_REASON' | translate }}</span>
+          <small>{{ 'ADMIN_EMAIL_DELIVERIES.HAS_FAILURE_REASON_HINT' | translate }}</small>
+        </div>
+      </label>
+
+      <label class="admin-email-deliveries__check-field">
+        <input type="checkbox" [(ngModel)]="filters.onlyRetryable">
+        <div>
+          <span>{{ 'ADMIN_EMAIL_DELIVERIES.ONLY_RETRYABLE' | translate }}</span>
+          <small>{{ 'ADMIN_EMAIL_DELIVERIES.ONLY_RETRYABLE_HINT' | translate }}</small>
+        </div>
+      </label>
+
+      <label class="admin-email-deliveries__check-field">
+        <input type="checkbox" [(ngModel)]="filters.onlyRecoverable">
+        <div>
+          <span>{{ 'ADMIN_EMAIL_DELIVERIES.ONLY_RECOVERABLE' | translate }}</span>
+          <small>{{ 'ADMIN_EMAIL_DELIVERIES.ONLY_RECOVERABLE_HINT' | translate }}</small>
+        </div>
+      </label>
+
+      <label class="admin-email-deliveries__check-field">
+        <input type="checkbox" [(ngModel)]="filters.onlyStaleProcessing">
+        <div>
+          <span>{{ 'ADMIN_EMAIL_DELIVERIES.ONLY_STALE_PROCESSING' | translate }}</span>
+          <small>{{ 'ADMIN_EMAIL_DELIVERIES.ONLY_STALE_PROCESSING_HINT' | translate }}</small>
+        </div>
+      </label>
+    </div>
+
+    <div class="admin-email-deliveries__filter-actions">
+      <button type="button" class="admin-email-deliveries__primary-button" (click)="applyFilters()">
+        {{ 'ADMIN_EMAIL_DELIVERIES.APPLY_FILTERS' | translate }}
+      </button>
+      <button type="button" class="admin-email-deliveries__ghost-button" (click)="resetFilters()">
+        {{ 'ADMIN_EMAIL_DELIVERIES.RESET_FILTERS' | translate }}
+      </button>
+      <button
+        *ngIf="getRecoverableDeliveryIds().length"
+        type="button"
+        class="admin-email-deliveries__ghost-button"
+        [disabled]="retryingSelected || !!retryingDeliveryId"
+        (click)="toggleVisibleRetryableSelection()">
+        {{ (areAllVisibleRetryableSelected() ? 'ADMIN_EMAIL_DELIVERIES.CLEAR_SELECTION' : 'ADMIN_EMAIL_DELIVERIES.SELECT_VISIBLE') | translate }}
+      </button>
+      <button
+        type="button"
+        class="admin-email-deliveries__primary-button"
+        [disabled]="!hasSelectedDeliveries() || retryingSelected || !!retryingDeliveryId"
+        (click)="retrySelectedDeliveries()">
+        {{ (retryingSelected ? 'ADMIN_EMAIL_DELIVERIES.RETRYING_SELECTED' : 'ADMIN_EMAIL_DELIVERIES.RETRY_SELECTED') | translate:{ count: getSelectedCount() } }}
+      </button>
+    </div>
+  </section>
+
+  <div class="admin-email-deliveries__state" *ngIf="isLoading">
+    <h3>{{ 'ADMIN_EMAIL_DELIVERIES.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_EMAIL_DELIVERIES.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-email-deliveries__state admin-email-deliveries__state--danger" *ngIf="accessDenied">
+    <h3>{{ 'ADMIN_EMAIL_DELIVERIES.ACCESS_DENIED_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_EMAIL_DELIVERIES.ACCESS_DENIED_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-email-deliveries__state admin-email-deliveries__state--danger" *ngIf="!isLoading && hasError">
+    <h3>{{ 'ADMIN_EMAIL_DELIVERIES.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_EMAIL_DELIVERIES.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-email-deliveries__state" *ngIf="!isLoading && !hasError && !accessDenied && !deliveries.length">
+    <h3>{{ 'ADMIN_EMAIL_DELIVERIES.EMPTY_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_EMAIL_DELIVERIES.EMPTY_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-email-deliveries__list" *ngIf="!isLoading && !hasError && !accessDenied && deliveries.length">
+    <article class="admin-email-deliveries__card" *ngFor="let delivery of deliveries; trackBy: trackByDeliveryId">
+      <div class="admin-email-deliveries__card-head">
+        <div class="admin-email-deliveries__badge-group">
+          <span class="admin-email-deliveries__badge" [class]="getStatusBadgeClass(delivery.status)">
+            {{ getStatusKey(delivery.status) | translate }}
+          </span>
+          <span
+            *ngIf="isStaleProcessing(delivery)"
+            class="admin-email-deliveries__badge admin-email-deliveries__badge--danger">
+            {{ 'ADMIN_EMAIL_DELIVERIES.STALE_PROCESSING_BADGE' | translate }}
+          </span>
+          <span class="admin-email-deliveries__badge admin-email-deliveries__badge--accent">
+            {{ getTypeKey(delivery.type) | translate }}
+          </span>
+          <span class="admin-email-deliveries__badge">
+            {{ getRoleKey(delivery.recipientRole) | translate }}
+          </span>
+        </div>
+
+        <strong class="admin-email-deliveries__date">
+          {{ delivery.createdAt | date:'dd.MM.yyyy HH:mm' }}
+        </strong>
+      </div>
+
+      <h3 class="admin-email-deliveries__card-title">
+        {{ (delivery.titleKey || 'NOTIFICATION_CENTER.CONTENT.DEFAULT.TITLE') | translate: delivery.params }}
+      </h3>
+      <p class="admin-email-deliveries__card-body">
+        {{ (delivery.bodyKey || 'NOTIFICATION_CENTER.CONTENT.DEFAULT.BODY') | translate: delivery.params }}
+      </p>
+
+      <div class="admin-email-deliveries__meta-grid">
+        <label class="admin-email-deliveries__select-toggle" *ngIf="isRecoverable(delivery)">
+          <input
+            type="checkbox"
+            [checked]="isSelected(delivery.id)"
+            [disabled]="retryingSelected || !!retryingDeliveryId"
+            (change)="toggleDeliverySelection(delivery.id)">
+          <span>{{ 'ADMIN_EMAIL_DELIVERIES.SELECT_FOR_RETRY' | translate }}</span>
+        </label>
+
+        <div class="admin-email-deliveries__meta-item" *ngIf="delivery.recipientEmail">
+          <span>{{ 'ADMIN_EMAIL_DELIVERIES.RECIPIENT_EMAIL' | translate }}</span>
+          <strong>{{ delivery.recipientEmail }}</strong>
+        </div>
+
+        <div class="admin-email-deliveries__meta-item" *ngIf="delivery.factorCompanyName">
+          <span>{{ 'ADMIN_EMAIL_DELIVERIES.FACTOR_COMPANY' | translate }}</span>
+          <strong>{{ delivery.factorCompanyName }}</strong>
+        </div>
+
+        <div class="admin-email-deliveries__meta-item" *ngIf="delivery.applicationId">
+          <span>{{ 'ADMIN_EMAIL_DELIVERIES.APPLICATION_ID' | translate }}</span>
+          <strong>{{ delivery.applicationId }}</strong>
+        </div>
+
+        <div class="admin-email-deliveries__meta-item" *ngIf="delivery.offerId">
+          <span>{{ 'ADMIN_EMAIL_DELIVERIES.OFFER_ID' | translate }}</span>
+          <strong>{{ delivery.offerId }}</strong>
+        </div>
+
+        <div class="admin-email-deliveries__meta-item" *ngIf="delivery.matchId">
+          <span>{{ 'ADMIN_EMAIL_DELIVERIES.MATCH_ID' | translate }}</span>
+          <strong>{{ delivery.matchId }}</strong>
+        </div>
+
+        <div class="admin-email-deliveries__meta-item" *ngIf="delivery.sentAt">
+          <span>{{ 'ADMIN_EMAIL_DELIVERIES.SENT_AT' | translate }}</span>
+          <strong>{{ delivery.sentAt | date:'dd.MM.yyyy HH:mm' }}</strong>
+        </div>
+
+        <div class="admin-email-deliveries__meta-item" *ngIf="delivery.updatedAt">
+          <span>{{ 'ADMIN_EMAIL_DELIVERIES.UPDATED_AT' | translate }}</span>
+          <strong>{{ delivery.updatedAt | date:'dd.MM.yyyy HH:mm' }}</strong>
+        </div>
+
+        <div class="admin-email-deliveries__meta-item" *ngIf="delivery.idempotencyKey">
+          <span>{{ 'ADMIN_EMAIL_DELIVERIES.IDEMPOTENCY_KEY' | translate }}</span>
+          <strong>{{ delivery.idempotencyKey }}</strong>
+        </div>
+
+        <div class="admin-email-deliveries__meta-item" *ngIf="delivery.failureReasonCode || delivery.failureReasonDetail">
+          <span>{{ 'ADMIN_EMAIL_DELIVERIES.FAILURE_REASON' | translate }}</span>
+          <strong *ngIf="delivery.failureReasonCode">{{ getReasonCodeKey(delivery.failureReasonCode) | translate }}</strong>
+          <small *ngIf="delivery.failureReasonDetail">{{ delivery.failureReasonDetail }}</small>
+        </div>
+      </div>
+
+      <div class="admin-email-deliveries__payload">
+        <div class="admin-email-deliveries__section-head admin-email-deliveries__section-head--compact">
+          <h3>{{ 'ADMIN_EMAIL_DELIVERIES.PAYLOAD_TITLE' | translate }}</h3>
+        </div>
+
+        <ng-container *ngIf="getPayloadItems(delivery) as payloadItems">
+          <div class="admin-email-deliveries__payload-grid" *ngIf="payloadItems.length; else emptyPayload">
+            <div class="admin-email-deliveries__payload-item" *ngFor="let item of payloadItems">
+              <span>{{ item.key }}</span>
+              <strong>{{ formatPayloadValue(item.value) }}</strong>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-template #emptyPayload>
+          <p class="admin-email-deliveries__empty-payload">
+            {{ 'ADMIN_EMAIL_DELIVERIES.PAYLOAD_EMPTY' | translate }}
+          </p>
+        </ng-template>
+      </div>
+
+      <div class="admin-email-deliveries__actions">
+        <button
+          *ngIf="isRecoverable(delivery)"
+          type="button"
+          class="admin-email-deliveries__primary-button"
+          [disabled]="retryingDeliveryId === delivery.id || retryingSelected"
+          (click)="retryEmailDelivery(delivery)">
+          {{ (retryingDeliveryId === delivery.id ? 'ADMIN_EMAIL_DELIVERIES.RETRYING' : 'ADMIN_EMAIL_DELIVERIES.RETRY_EMAIL') | translate }}
+        </button>
+        <button
+          *ngIf="delivery.deepLink"
+          type="button"
+          class="admin-email-deliveries__ghost-button"
+          (click)="openEntity(delivery)">
+          {{ 'ADMIN_EMAIL_DELIVERIES.OPEN_ENTITY' | translate }}
+        </button>
+      </div>
+    </article>
+  </div>
+
+  <div class="admin-email-deliveries__pagination" *ngIf="!isLoading && !hasError && !accessDenied && deliveries.length && pageable">
+    <button
+      type="button"
+      class="admin-email-deliveries__ghost-button"
+      [disabled]="pageable.first"
+      (click)="openPreviousPage()">
+      {{ 'ADMIN_EMAIL_DELIVERIES.PREV_PAGE' | translate }}
+    </button>
+
+    <span>{{ 'ADMIN_EMAIL_DELIVERIES.PAGE_STATUS' | translate:{ page: getPageNumber(), total: getTotalPages() } }}</span>
+
+    <button
+      type="button"
+      class="admin-email-deliveries__ghost-button"
+      [disabled]="pageable.last"
+      (click)="openNextPage()">
+      {{ 'ADMIN_EMAIL_DELIVERIES.NEXT_PAGE' | translate }}
+    </button>
+  </div>
+</div>

@@ -1,0 +1,46 @@
+@import "../../../assets/styles/colors";
+
+.lang-select {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+  z-index: 100;
+  font-size: 16px;
+
+  &__icon {
+    margin-right: 8px;
+  }
+
+  &__list {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    text-align: right;
+    position: absolute;
+    background-color: $light-color;
+    border-radius: 6px;
+    padding: 0 16px;
+    top: calc(100% + 8px);
+    right: -16px;
+    transition: .3s all;
+
+    &.active {
+      padding: 8px 16px;
+      max-height: 200px;
+      opacity: 1;
+      box-shadow: 0 0 50px 0 rgba(2, 54, 54, 0.12);
+    }
+  }
+
+  &__list-item {
+    padding: 4px 0;
+    cursor: pointer;
+    opacity: .6;
+    transition: .3s all;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}

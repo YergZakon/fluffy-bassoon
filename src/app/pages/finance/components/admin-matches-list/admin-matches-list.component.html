@@ -1,0 +1,96 @@
+<div class="admin-matches">
+  <div class="admin-matches__hero">
+    <div>
+      <span class="admin-matches__eyebrow">{{ 'ADMIN_MATCHES.EYEBROW' | translate }}</span>
+      <h2>{{ 'ADMIN_MATCHES.TITLE' | translate }}</h2>
+      <p>{{ 'ADMIN_MATCHES.DESCRIPTION' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="admin-matches__panel">
+    <label class="admin-matches__field">
+      <span>{{ 'ADMIN_MATCHES.FILTERS.STATUS' | translate }}</span>
+      <select [(ngModel)]="filters.status" name="status">
+        <option value="">{{ 'ADMIN_MATCHES.FILTERS.ALL' | translate }}</option>
+        <option *ngFor="let status of statuses" [value]="status">
+          {{ getStatusKey(status) | translate }}
+        </option>
+      </select>
+    </label>
+
+    <label class="admin-matches__field">
+      <span>{{ 'ADMIN_MATCHES.FILTERS.APPLICATION_ID' | translate }}</span>
+      <input type="text" [(ngModel)]="filters.applicationId" name="applicationId">
+    </label>
+
+    <label class="admin-matches__field">
+      <span>{{ 'ADMIN_MATCHES.FILTERS.FACTOR_PROFILE_ID' | translate }}</span>
+      <input type="text" [(ngModel)]="filters.factorProfileId" name="factorProfileId">
+    </label>
+
+    <label class="admin-matches__field admin-matches__field--wide">
+      <span>{{ 'ADMIN_MATCHES.FILTERS.SEARCH' | translate }}</span>
+      <input type="text" [(ngModel)]="filters.search" name="search">
+    </label>
+
+    <div class="admin-matches__actions">
+      <button type="button" class="admin-matches__primary-button" (click)="applyFilters()">
+        {{ 'ADMIN_MATCHES.APPLY_FILTERS' | translate }}
+      </button>
+      <button type="button" class="admin-matches__ghost-button" (click)="resetFilters()">
+        {{ 'ADMIN_MATCHES.RESET_FILTERS' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <div class="admin-matches__state" *ngIf="isLoading">
+    <h3>{{ 'ADMIN_MATCHES.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_MATCHES.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-matches__state admin-matches__state--danger" *ngIf="!isLoading && accessDenied">
+    <h3>{{ 'ADMIN_MATCHES.ACCESS_DENIED_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_MATCHES.ACCESS_DENIED_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-matches__state admin-matches__state--danger" *ngIf="!isLoading && !accessDenied && hasError">
+    <h3>{{ 'ADMIN_MATCHES.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_MATCHES.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-matches__state" *ngIf="!isLoading && !accessDenied && !hasError && !matches.length">
+    <h3>{{ 'ADMIN_MATCHES.EMPTY_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_MATCHES.EMPTY_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-matches__meta" *ngIf="!isLoading && !accessDenied && !hasError && matches.length">
+    <span>{{ 'ADMIN_MATCHES.PAGE' | translate }} {{ getPageNumber() }} / {{ getTotalPages() }}</span>
+    <span>{{ 'ADMIN_MATCHES.RESULTS' | translate:{ count: pageable?.totalElements || 0 } }}</span>
+  </div>
+
+  <div class="admin-matches__list" *ngIf="!isLoading && !accessDenied && !hasError && matches.length">
+    <a class="admin-matches__card" *ngFor="let match of matches" [routerLink]="['/admin/matches', match.id]">
+      <div class="admin-matches__card-head">
+        <strong>{{ match.applicationTitle || match.applicationId }}</strong>
+        <span>{{ getStatusKey(match.status) | translate }}</span>
+      </div>
+      <div class="admin-matches__card-body">
+        <span>{{ 'ADMIN_MATCHES.FIELDS.FACTOR' | translate }}: {{ match.factorCompanyName || '-' }}</span>
+        <span>{{ 'ADMIN_MATCHES.FIELDS.APPLICANT_ID' | translate }}: {{ match.applicantUserId || '-' }}</span>
+        <span>{{ 'ADMIN_MATCHES.FIELDS.OFFERED_AMOUNT' | translate }}: {{ match.offeredAmount !== undefined ? (match.offeredAmount | number:'1.0-2') : '-' }}</span>
+        <span>{{ 'ADMIN_MATCHES.FIELDS.COMMISSION' | translate }}: {{ match.commissionPercent !== undefined ? (match.commissionPercent | number:'1.0-2') + '%' : '-' }}</span>
+        <span>{{ 'ADMIN_MATCHES.FIELDS.MATCHED_AT' | translate }}: {{ match.matchedAt ? (match.matchedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</span>
+        <span>{{ 'ADMIN_MATCHES.FIELDS.UPDATED_AT' | translate }}: {{ match.updatedAt ? (match.updatedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="admin-matches__pagination" *ngIf="!isLoading && !accessDenied && !hasError && matches.length && pageable && pageable.totalPages > 1">
+    <button type="button" class="admin-matches__ghost-button" [disabled]="pageable.first" (click)="openPreviousPage()">
+      {{ 'ADMIN_MATCHES.PREVIOUS_PAGE' | translate }}
+    </button>
+    <button type="button" class="admin-matches__ghost-button" [disabled]="pageable.last" (click)="openNextPage()">
+      {{ 'ADMIN_MATCHES.NEXT_PAGE' | translate }}
+    </button>
+  </div>
+</div>

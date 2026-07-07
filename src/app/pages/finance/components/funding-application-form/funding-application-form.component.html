@@ -1,0 +1,473 @@
+<div class="funding-application">
+  <!-- Отказ от ответственности: перед заполнением заявки, при каждом открытии -->
+  <div class="funding-application__disclaimer-overlay" *ngIf="showDisclaimer()">
+    <div class="funding-application__disclaimer">
+      <h3>{{ 'FINANCE_APPLICATION.DISCLAIMER_TITLE' | translate }}</h3>
+      <p>{{ 'FINANCE_APPLICATION.DISCLAIMER_TEXT' | translate }}</p>
+      <p class="funding-application__disclaimer-accent">{{ 'FINANCE_APPLICATION.DISCLAIMER_PROPERTY' | translate }}</p>
+      <div class="funding-application__disclaimer-actions">
+        <button type="button" class="funding-application__primary-button" (click)="acceptDisclaimer()">
+          {{ 'FINANCE_APPLICATION.DISCLAIMER_ACCEPT' | translate }}
+        </button>
+        <button type="button" class="funding-application__ghost-button" (click)="declineDisclaimer()">
+          {{ 'FINANCE_APPLICATION.DISCLAIMER_DECLINE' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="funding-application__hero" *ngIf="!isLoading">
+    <div>
+      <span class="funding-application__eyebrow">{{ 'FINANCE_APPLICATION.EYEBROW' | translate }}</span>
+      <h2 class="funding-application__title">{{ 'FINANCE_APPLICATION.TITLE' | translate }}</h2>
+      <p class="funding-application__description">{{ 'FINANCE_APPLICATION.DESCRIPTION' | translate }}</p>
+    </div>
+
+    <div class="funding-application__hero-side" *ngIf="application">
+      <div class="funding-application__status">
+        <span>{{ 'FINANCE_APPLICATION.APPLICATION_STATUS' | translate }}</span>
+        <strong>{{ getStatusKey() | translate }}</strong>
+        <em *ngIf="application.referenceCode" class="funding-application__reference">{{ application.referenceCode }}</em>
+      </div>
+
+      <div class="funding-application__metric" *ngIf="application.winProbability !== undefined && application.winProbability !== null">
+        <span>{{ 'FINANCE_APPLICATION.WIN_PROBABILITY' | translate }}</span>
+        <strong>{{ application.winProbability }}%</strong>
+      </div>
+
+      <div class="funding-application__metric" *ngIf="hasPublicationDeadline()">
+        <span>{{ 'FINANCE_APPLICATION.PUBLICATION_EXPIRES_AT' | translate }}</span>
+        <strong>{{ application.publicationExpiresAt | date:'dd.MM.yyyy HH:mm' }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="funding-application__loading" *ngIf="isLoading">
+    <h3>{{ 'FINANCE_APPLICATION.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'FINANCE_APPLICATION.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="funding-application__error" *ngIf="loadError">
+    <h3>{{ 'FINANCE_APPLICATION.LOAD_ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'FINANCE_APPLICATION.LOAD_ERROR_DESCRIPTION' | translate }}</p>
+    <a routerLink="/request" class="funding-application__back-link">{{ 'FINANCE_APPLICATION.BACK_TO_REQUEST' | translate }}</a>
+  </div>
+
+  <div class="funding-application__layout" *ngIf="!isLoading && !loadError && application">
+    <form class="funding-application__form" [formGroup]="form" (ngSubmit)="save()">
+      <div class="funding-application__section">
+        <div class="funding-application__section-header">
+          <h3>{{ 'FINANCE_APPLICATION.SECTION_APPLICATION' | translate }}</h3>
+          <p *ngIf="canEdit()">{{ 'FINANCE_APPLICATION.SECTION_APPLICATION_HINT' | translate }}</p>
+          <p *ngIf="!canEdit()">{{ 'FINANCE_APPLICATION.SECTION_APPLICATION_LOCKED_HINT' | translate }}</p>
+        </div>
+
+        <label class="funding-application__field" *ngIf="showRemovedFields">
+          <span>{{ 'FINANCE_APPLICATION.FIELDS.TITLE' | translate }}</span>
+          <input type="text" formControlName="title">
+          <small *ngIf="form.controls.title.touched && form.controls.title.invalid">
+            {{ 'FINANCE_APPLICATION.VALIDATION.TITLE' | translate }}
+          </small>
+        </label>
+
+        <label class="funding-application__field">
+          <span>{{ 'FINANCE_APPLICATION.FIELDS.CASE_SUMMARY' | translate }}</span>
+          <textarea rows="7" formControlName="caseSummary"></textarea>
+          <small *ngIf="form.controls.caseSummary.touched && form.controls.caseSummary.invalid">
+            {{ 'FINANCE_APPLICATION.VALIDATION.CASE_SUMMARY' | translate }}
+          </small>
+        </label>
+
+        <div class="funding-application__grid">
+          <label class="funding-application__field">
+            <span>{{ 'FINANCE_APPLICATION.FIELDS.APPLICANT_TYPE' | translate }}</span>
+            <select formControlName="applicantType" *ngIf="applicantTypeOptions.length">
+              <option value="">{{ 'FINANCE_APPLICATION.NOT_SELECTED' | translate }}</option>
+              <option *ngFor="let option of applicantTypeOptions" [value]="option.code">{{ optionLabel(option) }}</option>
+            </select>
+            <input type="text" formControlName="applicantType" *ngIf="!applicantTypeOptions.length">
+          </label>
+
+          <label class="funding-application__field">
+            <span>{{ 'FINANCE_APPLICATION.FIELDS.CLAIM_AMOUNT' | translate }}</span>
+            <input type="number" step="0.01" min="0" formControlName="claimAmount">
+            <small class="funding-application__hint" *ngIf="currentClaimLimit() !== null">
+              {{ 'FINANCE_APPLICATION.CLAIM_LIMIT_HINT' | translate }}: {{ currentClaimLimit() | number:'1.0-0' }} ₸
+            </small>
+          </label>
+
+          <label class="funding-application__field" *ngIf="showRemovedFields">
+            <span>{{ 'FINANCE_APPLICATION.FIELDS.REQUESTED_AMOUNT' | translate }}</span>
+            <input type="number" step="0.01" min="0" formControlName="requestedAmount">
+          </label>
+
+          <label class="funding-application__field">
+            <span>{{ 'FINANCE_APPLICATION.FIELDS.CASE_STAGE' | translate }}</span>
+            <select formControlName="caseStage" *ngIf="caseStageOptions.length">
+              <option value="">{{ 'FINANCE_APPLICATION.NOT_SELECTED' | translate }}</option>
+              <option *ngFor="let option of caseStageOptions" [value]="option.code">{{ optionLabel(option) }}</option>
+            </select>
+            <input type="text" formControlName="caseStage" *ngIf="!caseStageOptions.length">
+          </label>
+
+          <label class="funding-application__field">
+            <span>{{ 'FINANCE_APPLICATION.FIELDS.REGION' | translate }}</span>
+            <select formControlName="regionCode" *ngIf="regionOptions.length">
+              <option value="">{{ 'FINANCE_APPLICATION.NOT_SELECTED' | translate }}</option>
+              <option *ngFor="let option of regionOptions" [value]="option.code">{{ optionLabel(option) }}</option>
+            </select>
+            <input type="text" formControlName="regionCode" *ngIf="!regionOptions.length">
+          </label>
+        </div>
+
+        <label class="funding-application__field" *ngIf="showRemovedFields">
+          <span>{{ 'FINANCE_APPLICATION.FIELDS.COURT' | translate }}</span>
+          <input type="text" formControlName="courtName">
+        </label>
+
+        <!-- Цель финансирования (мультивыбор) -->
+        <div class="funding-application__field" *ngIf="showRemovedFields && purposeOptions.length">
+          <span>{{ 'FINANCE_APPLICATION.FIELDS.PURPOSES' | translate }}</span>
+          <div class="funding-application__checklist">
+            <label
+              *ngFor="let option of purposeOptions"
+              class="funding-application__check-item"
+              [class.is-disabled]="!canEdit()">
+              <input
+                type="checkbox"
+                [checked]="isPurposeSelected(option.code)"
+                [disabled]="!canEdit()"
+                (change)="togglePurpose(option.code)">
+              <span>{{ optionLabel(option) }}</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Объём покрытия расходов -->
+        <div class="funding-application__field" *ngIf="showRemovedFields && coverageTypeOptions.length">
+          <span>{{ 'FINANCE_APPLICATION.FIELDS.COVERAGE_TYPE' | translate }}</span>
+          <div class="funding-application__radio-row">
+            <label *ngFor="let option of coverageTypeOptions" class="funding-application__radio-item">
+              <input type="radio" formControlName="coverageType" [value]="option.code">
+              <span>{{ optionLabel(option) }}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="funding-application__grid" *ngIf="showRemovedFields && isPartialCoverage()">
+          <label class="funding-application__field">
+            <span>{{ 'FINANCE_APPLICATION.FIELDS.TOTAL_COST_AMOUNT' | translate }}</span>
+            <input type="number" step="0.01" min="0" formControlName="totalCostAmount">
+          </label>
+          <label class="funding-application__field">
+            <span>{{ 'FINANCE_APPLICATION.FIELDS.EXISTING_FUNDING_AMOUNT' | translate }}</span>
+            <input type="number" step="0.01" min="0" formControlName="existingFundingAmount">
+          </label>
+        </div>
+
+        <!-- Сведения о споре -->
+        <div class="funding-application__grid" *ngIf="showRemovedFields">
+          <label class="funding-application__field">
+            <span>{{ 'FINANCE_APPLICATION.FIELDS.EXPECTED_RECOVERY_AMOUNT' | translate }}</span>
+            <input type="number" step="0.01" min="0" formControlName="expectedRecoveryAmount">
+          </label>
+          <label class="funding-application__field">
+            <span>{{ 'FINANCE_APPLICATION.FIELDS.EXPECTED_DURATION_MONTHS' | translate }}</span>
+            <input type="number" step="1" min="0" formControlName="expectedDurationMonths">
+          </label>
+          <label class="funding-application__field">
+            <span>{{ 'FINANCE_APPLICATION.FIELDS.ESTIMATED_ADDITIONAL_COSTS' | translate }}</span>
+            <input type="number" step="0.01" min="0" formControlName="estimatedAdditionalCosts">
+          </label>
+        </div>
+
+        <div class="funding-application__toggle-row" *ngIf="showRemovedFields">
+          <label class="funding-application__check-item">
+            <input type="checkbox" formControlName="hasCounterClaim">
+            <span>{{ 'FINANCE_APPLICATION.FIELDS.HAS_COUNTER_CLAIM' | translate }}</span>
+          </label>
+          <label class="funding-application__check-item">
+            <input type="checkbox" formControlName="hasInterimMeasures">
+            <span>{{ 'FINANCE_APPLICATION.FIELDS.HAS_INTERIM_MEASURES' | translate }}</span>
+          </label>
+        </div>
+
+        <!-- Сведения об ответчике (пакет 3) -->
+        <ng-container *ngIf="showRemovedFields">
+        <h4 class="funding-application__subheading">{{ 'FINANCE_APPLICATION.DEFENDANT_TITLE' | translate }}</h4>
+
+        <div class="funding-application__grid">
+          <label class="funding-application__field">
+            <span>{{ 'FINANCE_APPLICATION.FIELDS.DEFENDANT_NAME' | translate }}</span>
+            <input type="text" formControlName="defendantName">
+          </label>
+          <label class="funding-application__field">
+            <span>{{ 'FINANCE_APPLICATION.FIELDS.DEFENDANT_TYPE' | translate }}</span>
+            <select formControlName="defendantType" *ngIf="defendantTypeOptions.length">
+              <option value="">{{ 'FINANCE_APPLICATION.NOT_SELECTED' | translate }}</option>
+              <option *ngFor="let option of defendantTypeOptions" [value]="option.code">{{ optionLabel(option) }}</option>
+            </select>
+            <input type="text" formControlName="defendantType" *ngIf="!defendantTypeOptions.length">
+          </label>
+        </div>
+
+        <label class="funding-application__check-item funding-application__toggle-row">
+          <input type="checkbox" formControlName="defendantHasProperty">
+          <span>{{ 'FINANCE_APPLICATION.FIELDS.DEFENDANT_HAS_PROPERTY' | translate }}</span>
+        </label>
+
+        <label class="funding-application__field">
+          <span>{{ 'FINANCE_APPLICATION.FIELDS.DEFENDANT_SOLVENCY_INFO' | translate }}</span>
+          <textarea rows="2" formControlName="defendantSolvencyInfo"></textarea>
+        </label>
+
+        <label class="funding-application__field">
+          <span>{{ 'FINANCE_APPLICATION.FIELDS.DEFENDANT_BANKRUPTCY_INFO' | translate }}</span>
+          <textarea rows="2" formControlName="defendantBankruptcyInfo"></textarea>
+        </label>
+
+        <label class="funding-application__field">
+          <span>{{ 'FINANCE_APPLICATION.FIELDS.DEFENDANT_ENFORCEMENT_INFO' | translate }}</span>
+          <textarea rows="2" formControlName="defendantEnforcementInfo"></textarea>
+        </label>
+        </ng-container>
+
+        <!-- Формат размещения (пакет 4) -->
+        <ng-container *ngIf="showRemovedFields">
+        <div class="funding-application__field" *ngIf="visibilityScopeOptions.length">
+          <h4 class="funding-application__subheading">{{ 'FINANCE_APPLICATION.VISIBILITY_TITLE' | translate }}</h4>
+          <div class="funding-application__radio-row">
+            <label *ngFor="let option of visibilityScopeOptions" class="funding-application__radio-item">
+              <input type="radio" formControlName="visibilityScope" [value]="option.code">
+              <span>{{ optionLabel(option) }}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="funding-application__field" *ngIf="isTargetedVisibility()">
+          <span>{{ 'FINANCE_APPLICATION.VISIBILITY_TARGETS_LABEL' | translate }}</span>
+          <p class="funding-application__hint" *ngIf="!factorDirectory.length">
+            {{ 'FINANCE_APPLICATION.VISIBILITY_NO_FACTORS' | translate }}
+          </p>
+          <div class="funding-application__checklist" *ngIf="factorDirectory.length">
+            <label
+              *ngFor="let factor of factorDirectory"
+              class="funding-application__check-item"
+              [class.is-disabled]="!canEdit()">
+              <input
+                type="checkbox"
+                [checked]="isTargetFactorSelected(factor.factorProfileId)"
+                [disabled]="!canEdit()"
+                (change)="toggleTargetFactor(factor.factorProfileId)">
+              <span>{{ factor.companyName || factor.factorProfileId }}</span>
+            </label>
+          </div>
+        </div>
+
+        </ng-container>
+
+        <label class="funding-application__consent" *ngIf="canPublish()">
+          <input type="checkbox" formControlName="consentAccepted">
+          <span>
+            <strong>{{ 'FINANCE_APPLICATION.CONSENT_LABEL' | translate }}</strong>
+            <small>{{ 'FINANCE_APPLICATION.CONSENT_HINT' | translate }}</small>
+          </span>
+        </label>
+      </div>
+
+      <div class="funding-application__section">
+        <div class="funding-application__section-header">
+          <h3>{{ 'FINANCE_APPLICATION.DOCUMENTS_TITLE' | translate }}</h3>
+          <p *ngIf="canManageDocuments()">{{ 'FINANCE_APPLICATION.DOCUMENTS_HINT' | translate }}</p>
+          <p *ngIf="!canManageDocuments()">{{ 'FINANCE_APPLICATION.DOCUMENTS_READONLY_HINT' | translate }}</p>
+        </div>
+
+        <app-file-uploader
+          *ngIf="canManageDocuments()"
+          (uploadedFilesCount)="uploadedFilesCount($event)">
+        </app-file-uploader>
+
+        <div class="funding-application__document-toolbar" *ngIf="canManageDocuments()">
+          <button
+            type="button"
+            class="funding-application__ghost-button"
+            [disabled]="isUploadingDocuments || isSaving || isPublishing || isCancelling"
+            (click)="openDocumentPicker()">
+            {{ 'FINANCE_APPLICATION.PICK_DOCUMENTS' | translate }}
+          </button>
+
+          <button
+            type="button"
+            class="funding-application__accent-button"
+            [disabled]="!files.length || isUploadingDocuments || isSaving || isPublishing || isCancelling"
+            (click)="attachDocuments()">
+            {{ isUploadingDocuments ? ('FINANCE_APPLICATION.UPLOADING_DOCUMENTS' | translate) : ('FINANCE_APPLICATION.ATTACH_DOCUMENTS' | translate) }}
+          </button>
+
+          <span class="funding-application__documents-note" *ngIf="filesCount">
+            {{ 'FINANCE_APPLICATION.DOCUMENTS_SELECTED_COUNT' | translate:{ count: filesCount } }}
+          </span>
+        </div>
+
+        <p class="funding-application__documents-note" *ngIf="isDocumentsLoading">
+          {{ 'FINANCE_APPLICATION.DOCUMENTS_LOADING' | translate }}
+        </p>
+        <p class="funding-application__error-text" *ngIf="documentsLoadError">
+          {{ 'FINANCE_APPLICATION.DOCUMENTS_LOAD_ERROR' | translate }}
+        </p>
+        <p class="funding-application__documents-note" *ngIf="!isDocumentsLoading && !documentsLoadError && !documents.length">
+          {{ 'FINANCE_APPLICATION.DOCUMENTS_EMPTY' | translate }}
+        </p>
+
+        <ul class="funding-application__documents-list" *ngIf="documents.length">
+          <li class="funding-application__documents-item" *ngFor="let document of documents">
+            <div class="funding-application__documents-meta">
+              <strong>{{ document.originalFileName }}</strong>
+              <span *ngIf="document.createdAt">{{ document.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+            </div>
+
+            <div class="funding-application__documents-actions">
+              <button
+                type="button"
+                class="funding-application__text-button"
+                (click)="downloadDocument(document)">
+                {{ 'FINANCE_APPLICATION.DOWNLOAD_DOCUMENT' | translate }}
+              </button>
+
+              <button
+                *ngIf="canManageDocuments()"
+                type="button"
+                class="funding-application__danger-button"
+                [disabled]="removingDocumentId === document.id || isUploadingDocuments"
+                (click)="removeDocument(document)">
+                {{
+                  removingDocumentId === document.id
+                    ? ('FINANCE_APPLICATION.REMOVING_DOCUMENT' | translate)
+                    : ('FINANCE_APPLICATION.REMOVE_DOCUMENT' | translate)
+                }}
+              </button>
+            </div>
+          </li>
+        </ul>
+
+        <p class="funding-application__success" *ngIf="documentUploadSucceeded">
+          {{ 'FINANCE_APPLICATION.DOCUMENT_UPLOAD_SUCCESS' | translate }}
+        </p>
+        <p class="funding-application__success" *ngIf="documentDeleteSucceeded">
+          {{ 'FINANCE_APPLICATION.DOCUMENT_DELETE_SUCCESS' | translate }}
+        </p>
+        <p class="funding-application__error-text" *ngIf="documentUploadErrorCode">
+          {{ getErrorTranslationKey(documentUploadErrorCode, 'FINANCE_APPLICATION.DOCUMENT_UPLOAD_ERROR') | translate }}
+        </p>
+        <p class="funding-application__error-text" *ngIf="documentDeleteErrorCode">
+          {{ getErrorTranslationKey(documentDeleteErrorCode, 'FINANCE_APPLICATION.DOCUMENT_DELETE_ERROR') | translate }}
+        </p>
+      </div>
+
+      <div class="funding-application__actions">
+        <button class="funding-application__primary-button" *ngIf="canEdit()" type="submit" [disabled]="isSaving || isPublishing || isCancelling">
+          {{ isSaving ? ('FINANCE_APPLICATION.SAVING' | translate) : ('FINANCE_APPLICATION.SAVE' | translate) }}
+        </button>
+
+        <button
+          class="funding-application__accent-button"
+          *ngIf="canPublish()"
+          type="button"
+          [disabled]="isSaving || isPublishing || isCancelling"
+          (click)="publish()">
+          {{ isPublishing ? ('FINANCE_APPLICATION.PUBLISHING' | translate) : ('FINANCE_APPLICATION.PUBLISH' | translate) }}
+        </button>
+
+        <button
+          class="funding-application__ghost-button"
+          *ngIf="canCancel()"
+          type="button"
+          [disabled]="isSaving || isPublishing || isCancelling"
+          (click)="cancel()">
+          {{ isCancelling ? ('FINANCE_APPLICATION.CANCELLING' | translate) : ('FINANCE_APPLICATION.CANCEL' | translate) }}
+        </button>
+
+        <button
+          class="funding-application__accent-button"
+          *ngIf="canResubmit()"
+          type="button"
+          [disabled]="isResubmitting"
+          (click)="resubmit()">
+          {{ isResubmitting ? ('FINANCE_APPLICATION.RESUBMITTING' | translate) : ('FINANCE_APPLICATION.RESUBMIT' | translate) }}
+        </button>
+
+        <a routerLink="/funding/applications" class="funding-application__secondary-link">
+          {{ 'FINANCE_APPLICATION.OPEN_LIST' | translate }}
+        </a>
+        <a
+          *ngIf="application?.id && canOpenOffersComparison()"
+          [routerLink]="['/funding/applications', application.id, 'offers']"
+          class="funding-application__secondary-link">
+          {{ 'FINANCE_APPLICATION.OPEN_OFFERS' | translate }}
+        </a>
+        <a routerLink="/request" class="funding-application__secondary-link">
+          {{ 'FINANCE_APPLICATION.BACK_TO_REQUEST' | translate }}
+        </a>
+      </div>
+
+      <p class="funding-application__state-note" *ngIf="!canEdit()">
+        {{ 'FINANCE_APPLICATION.READONLY_HINT' | translate }}
+      </p>
+
+      <p class="funding-application__success" *ngIf="saveSucceeded">
+        {{ 'FINANCE_APPLICATION.SAVE_SUCCESS' | translate }}
+      </p>
+      <p class="funding-application__success" *ngIf="publishSucceeded">
+        {{ 'FINANCE_APPLICATION.PUBLISH_SUCCESS' | translate }}
+      </p>
+      <p class="funding-application__success" *ngIf="cancelSucceeded">
+        {{ 'FINANCE_APPLICATION.CANCEL_SUCCESS' | translate }}
+      </p>
+      <p class="funding-application__error-text" *ngIf="saveErrorCode">
+        {{ getErrorTranslationKey(saveErrorCode, 'FINANCE_APPLICATION.SAVE_ERROR') | translate }}
+      </p>
+      <p class="funding-application__error-text" *ngIf="publishErrorCode">
+        {{ getErrorTranslationKey(publishErrorCode, 'FINANCE_APPLICATION.PUBLISH_ERROR') | translate }}
+      </p>
+      <p class="funding-application__error-text" *ngIf="cancelErrorCode">
+        {{ getErrorTranslationKey(cancelErrorCode, 'FINANCE_APPLICATION.CANCEL_ERROR') | translate }}
+      </p>
+      <p class="funding-application__error-text" *ngIf="resubmitErrorCode">
+        {{ getErrorTranslationKey(resubmitErrorCode, 'FINANCE_APPLICATION.RESUBMIT_ERROR') | translate }}
+      </p>
+    </form>
+
+    <aside class="funding-application__sidebar">
+      <section class="funding-application__card" *ngIf="hasPublicationDeadline()">
+        <span class="funding-application__card-eyebrow">{{ 'FINANCE_APPLICATION.PUBLICATION_CARD_TITLE' | translate }}</span>
+        <p class="funding-application__card-text">
+          {{ 'FINANCE_APPLICATION.PUBLICATION_STARTED_AT' | translate }}:
+          {{ application.publicationStartedAt | date:'dd.MM.yyyy HH:mm' }}
+        </p>
+        <p class="funding-application__card-text">
+          {{ 'FINANCE_APPLICATION.PUBLICATION_EXPIRES_AT' | translate }}:
+          {{ application.publicationExpiresAt | date:'dd.MM.yyyy HH:mm' }}
+        </p>
+      </section>
+
+      <section class="funding-application__card">
+        <span class="funding-application__card-eyebrow">{{ 'FINANCE_APPLICATION.SNAPSHOT_TITLE' | translate }}</span>
+        <p class="funding-application__card-text">{{ getSummaryText() }}</p>
+      </section>
+
+      <section class="funding-application__card" *ngIf="getRiskItems().length">
+        <span class="funding-application__card-eyebrow">{{ 'FINANCE_APPLICATION.RISKS_TITLE' | translate }}</span>
+        <ul>
+          <li *ngFor="let risk of getRiskItems()">{{ risk }}</li>
+        </ul>
+      </section>
+
+      <section class="funding-application__card" *ngIf="getRelevantCases().length">
+        <span class="funding-application__card-eyebrow">{{ 'FINANCE_APPLICATION.CASES_TITLE' | translate }}</span>
+        <ul>
+          <li *ngFor="let item of getRelevantCases()">{{ item }}</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</div>

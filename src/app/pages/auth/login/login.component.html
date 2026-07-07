@@ -1,0 +1,62 @@
+<div class="auth-page">
+  <form
+    [formGroup]="form"
+    (ngSubmit)="sendFormData()"
+    class="auth-page__form">
+<!--    <h2 class="auth-page__form-headline">Legal Expert</h2>-->
+    <img src="assets/img/logo-login.svg" alt="Logo" class="auth-page__form-logo">
+    <p class="auth-page__form-description">{{ 'LOGIN.SIGN' | translate }}</p>
+    <label
+      [class.error]="errorMail"
+      class="auth-page__form-line input-block">
+      <input
+        formControlName="login"
+        autocomplete="username"
+        placeholder="{{'LOGIN.EMAIL' | translate}}"
+        type="email"
+        class="input-block__input">
+      <span class="input-block__error">{{ errorMail }}</span>
+    </label>
+    <label
+      [class.error]="errorPassword"
+      class="auth-page__form-line input-block">
+      <input
+        formControlName="password"
+        autocomplete="current-password"
+        placeholder="{{'LOGIN.PASSWORD' | translate}}"
+        type="password"
+        class="input-block__input">
+      <span class="input-block__error">{{ errorPassword }}</span>
+    </label>
+    <a routerLink="/recovery-password" class="auth-page__form-forgot">{{ 'LOGIN.FORGOT' | translate }}</a>
+    <button
+      [disabled]="form.invalid"
+      type="submit"
+      class="btn btn-accent">
+      {{ 'LOGIN.LOGIN_BTN' | translate }}
+    </button>
+
+    <div class="auth-page__form-register">
+      <p class="description">
+        {{'LOGIN.FIST_SIGN' | translate}}
+      </p>
+      <a
+        routerLink="/register"
+        class="link">
+        {{ 'LOGIN.REGISTER' | translate }}
+      </a>
+    </div>
+
+    <button
+      (click)="getGoogleAuthUrl()"
+      type="button"
+      class="btn btn-light btn-icon">
+      <img src="assets/img/google.svg" alt="Google">
+      <span>{{ 'LOGIN.LOGIN_GOOGLE' | translate }}</span>
+    </button>
+
+  </form>
+  <div class="auth-page__lang">
+    <app-lang-select></app-lang-select>
+  </div>
+</div>

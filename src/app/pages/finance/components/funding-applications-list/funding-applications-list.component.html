@@ -1,0 +1,51 @@
+<div class="funding-list">
+  <div class="funding-list__hero">
+    <div>
+      <span class="funding-list__eyebrow">{{ 'FINANCE_LIST.EYEBROW' | translate }}</span>
+      <h2 class="funding-list__title">{{ 'FINANCE_LIST.TITLE' | translate }}</h2>
+      <p class="funding-list__description">{{ 'FINANCE_LIST.DESCRIPTION' | translate }}</p>
+    </div>
+
+    <a routerLink="/request" class="funding-list__action">{{ 'FINANCE_LIST.NEW_FROM_REQUEST' | translate }}</a>
+  </div>
+
+  <div class="funding-list__state" *ngIf="isLoading">
+    <h3>{{ 'FINANCE_LIST.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'FINANCE_LIST.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="funding-list__state funding-list__state--error" *ngIf="hasError">
+    <h3>{{ 'FINANCE_LIST.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'FINANCE_LIST.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="funding-list__empty" *ngIf="!isLoading && !hasError && !applications.length">
+    <h3>{{ 'FINANCE_LIST.EMPTY_TITLE' | translate }}</h3>
+    <p>{{ 'FINANCE_LIST.EMPTY_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="funding-list__grid" *ngIf="!isLoading && !hasError && applications.length">
+    <a class="funding-list__card" *ngFor="let application of applications" [routerLink]="['/funding/applications', application.id]">
+      <div class="funding-list__card-head">
+        <span>{{ getStatusKey(application.status) | translate }}</span>
+        <strong *ngIf="application.winProbability !== undefined && application.winProbability !== null">
+          {{ application.winProbability }}%
+        </strong>
+      </div>
+
+      <span class="funding-list__reference" *ngIf="application.referenceCode">{{ application.referenceCode }}</span>
+      <h3>{{ application.title || ('FINANCE_LIST.UNTITLED' | translate) }}</h3>
+      <p>{{ application.caseSummary || application.snapshotSummary || ('FINANCE_LIST.NO_SUMMARY' | translate) }}</p>
+
+      <div class="funding-list__meta">
+        <span>{{ 'FINANCE_LIST.CHAT' | translate }} #{{ application.chatId }}</span>
+        <span *ngIf="application.requestedAmount !== undefined && application.requestedAmount !== null">
+          {{ 'FINANCE_LIST.REQUESTED_AMOUNT' | translate }}: {{ application.requestedAmount }}
+        </span>
+        <span *ngIf="application.publicationExpiresAt">
+          {{ 'FINANCE_LIST.PUBLICATION_EXPIRES_AT' | translate }}: {{ application.publicationExpiresAt | date:'dd.MM.yyyy HH:mm' }}
+        </span>
+      </div>
+    </a>
+  </div>
+</div>

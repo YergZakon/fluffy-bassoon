@@ -1,0 +1,57 @@
+stages:
+  - build
+  - push
+  - deploy
+
+variables:
+  REGISTRY_URL: "registry.legalai.local:5000"
+  IMAGE_NAME: "legalai/karguai-frontend-web-client"
+  IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
+  IMAGE: "$REGISTRY_URL/$IMAGE_NAME:$CI_COMMIT_SHORT_SHA"
+  IMAGE_TAG_LATEST: "latest"
+  IMAGE_LATEST: "$REGISTRY_URL/$IMAGE_NAME:$IMAGE_TAG_LATEST"
+  CONTAINER_NAME: "karguai-frontend-web-client"
+  CONTAINER_NAME_BACKUP: "karguai-front-web-client_backup"
+
+build:
+  stage: build
+  tags:
+    - kargu-dev
+  script:
+    - |
+      echo "Start build stage"
+      echo "Building image: $IMAGE"
+      docker build -t "$IMAGE" .
+  only:
+    - dev
+
+push:
+  stage: push
+  when: manual
+  tags:
+    - kargu-dev
+  script:
+    - |
+      echo "Pushing image stage as: $IMAGE"
+      docker push "$IMAGE"
+      # echo "Pushing image: $IMAGE_LATEST"
+      # docker push "$IMAGE_LATEST"
+  only:
+    - dev
+
+deploy-dev:
+  stage: deploy
+  when: manual
+  only:
+    - dev
+  script:
+    - echo "Start Deploy stage"
+    - docker pull $IMAGE
+    - docker tag $IMAGE $IMAGE_LATEST
+    - docker stop $CONTAINER_NAME || true
+    - docker rm $CONTAINER_NAME_BACKUP || true
+    - docker rename $CONTAINER_NAME $CONTAINER_NAME_BACKUP || true
+    - docker run -d --name $CONTAINER_NAME -p 3000:3000 $IMAGE_LATEST
+    - echo "Depoloy stage finished successfully"
+  tags:
+    - kargu-dev

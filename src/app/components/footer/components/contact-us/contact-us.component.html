@@ -1,0 +1,43 @@
+<div
+  [class.open]="isOpenTooltip"
+  [class.call]="isOpenCall"
+  class="contact-us">
+  <p
+    class="contact-us__name"
+    (click)="openTooltip()"
+  >
+    {{"FOOTER.CONTACT_US" | translate}}
+  </p>
+
+  <div class="contact-us__icons">
+    <a
+      href="mailto:legalexpert.kz2025@gmail.com"
+      target="_blank"
+      class="contact-us__icons-link"
+      (click)="closeAll()">
+      <img src="assets/img/mail.png" class="icon">
+    </a>
+    <a
+      href="https://wa.me/77017772104"
+      target="_blank"
+      class="contact-us__icons-link"
+      (click)="closeAll()">
+      <img src="assets/img/whatsapp.png" class="icon">
+    </a>
+    <span
+      (click)="openCall()"
+      class="contact-us__icons-link">
+      <img src="assets/img/mobile.png" class="icon">
+    </span>
+  </div>
+
+  <div class="contact-us__call">
+    <a
+      href="tel:+7 701 777 2104"
+      target="_blank"
+      (click)="closeAll()"
+      class="contact-us__call-link">
+      {{"FOOTER.CALL" | translate}} +7 701 777 2104
+    </a>
+  </div>
+</div>

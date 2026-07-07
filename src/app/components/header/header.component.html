@@ -1,0 +1,22 @@
+<header class="header">
+  <div class="container">
+    <div class="header__left">
+      <h1 class="header__left-title">LegalExpert.kz</h1>
+      <img
+        src="assets/img/logo-new.svg"
+        class="header__left-icon">
+      <img
+        src="assets/img/logo_my_small.png"
+        class="header__left-icon">
+    </div>
+    <div class="header__right">
+      <app-lang-select></app-lang-select>
+      <button
+        *ngIf="getUserDataService.userName"
+        (click)="openModalProfile()"
+        class="btn btn-accent btn-icon small-size-btn btn-round">
+        <img src="assets/img/profile.svg" alt="Logout">
+      </button>
+    </div>
+  </div>
+</header>

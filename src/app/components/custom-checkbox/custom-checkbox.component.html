@@ -1,0 +1,25 @@
+<div
+  [class.checked]="isChecked"
+  [class.disabled]="isDisable"
+  (click)="toggleCheckbox()"
+  class="custom-checkbox">
+  <div
+    class="custom-checkbox__check">
+  </div>
+  <div class="custom-checkbox__name">
+    <div
+      class="custom-checkbox__name-start">{{title}}</div>
+    <div
+      *ngIf="link"
+      (click)="clickLink($event)"
+      class="custom-checkbox__name-link">
+      <span> </span>
+      {{link}}
+      <span> </span>
+    </div>
+    <div
+      class="custom-checkbox__name-end">
+      {{titleEnd}}
+    </div>
+  </div>
+</div>

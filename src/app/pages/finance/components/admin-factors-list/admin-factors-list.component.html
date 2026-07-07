@@ -1,0 +1,88 @@
+<div class="admin-factors">
+  <div class="admin-factors__hero">
+    <div>
+      <span class="admin-factors__eyebrow">{{ 'ADMIN_FACTORS.EYEBROW' | translate }}</span>
+      <h2>{{ 'ADMIN_FACTORS.TITLE' | translate }}</h2>
+      <p>{{ 'ADMIN_FACTORS.DESCRIPTION' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="admin-factors__panel">
+    <label class="admin-factors__field">
+      <span>{{ 'ADMIN_FACTORS.FILTERS.STATUS' | translate }}</span>
+      <select [(ngModel)]="filters.status" name="status">
+        <option value="">{{ 'ADMIN_FACTORS.FILTERS.ALL' | translate }}</option>
+        <option *ngFor="let status of statuses" [value]="status">
+          {{ getStatusKey(status) | translate }}
+        </option>
+      </select>
+    </label>
+
+    <label class="admin-factors__field admin-factors__field--wide">
+      <span>{{ 'ADMIN_FACTORS.FILTERS.SEARCH' | translate }}</span>
+      <input type="text" [(ngModel)]="filters.search" name="search">
+    </label>
+
+    <div class="admin-factors__actions">
+      <button type="button" class="admin-factors__primary-button" (click)="applyFilters()">
+        {{ 'ADMIN_FACTORS.APPLY_FILTERS' | translate }}
+      </button>
+      <button type="button" class="admin-factors__ghost-button" (click)="resetFilters()">
+        {{ 'ADMIN_FACTORS.RESET_FILTERS' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <div class="admin-factors__state" *ngIf="isLoading">
+    <h3>{{ 'ADMIN_FACTORS.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_FACTORS.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-factors__state admin-factors__state--danger" *ngIf="!isLoading && accessDenied">
+    <h3>{{ 'ADMIN_FACTORS.ACCESS_DENIED_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_FACTORS.ACCESS_DENIED_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-factors__state admin-factors__state--danger" *ngIf="!isLoading && !accessDenied && hasError">
+    <h3>{{ 'ADMIN_FACTORS.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_FACTORS.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-factors__state" *ngIf="!isLoading && !accessDenied && !hasError && !factors.length">
+    <h3>{{ 'ADMIN_FACTORS.EMPTY_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_FACTORS.EMPTY_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-factors__meta" *ngIf="!isLoading && !accessDenied && !hasError && factors.length">
+    <span>{{ 'ADMIN_FACTORS.PAGE' | translate }} {{ getPageNumber() }} / {{ getTotalPages() }}</span>
+    <span>{{ 'ADMIN_FACTORS.RESULTS' | translate:{ count: pageable?.totalElements || 0 } }}</span>
+  </div>
+
+  <div class="admin-factors__list" *ngIf="!isLoading && !accessDenied && !hasError && factors.length">
+    <a class="admin-factors__card" *ngFor="let factor of factors" [routerLink]="['/admin/factors', factor.id]">
+      <div class="admin-factors__card-head">
+        <strong>{{ factor.companyName || ('ADMIN_FACTORS.UNTITLED' | translate) }}</strong>
+        <span>{{ getStatusKey(factor.status) | translate }}</span>
+      </div>
+      <div class="admin-factors__card-body">
+        <span *ngIf="factor.bin">BIN: {{ factor.bin }}</span>
+        <span *ngIf="factor.companyEmail">{{ factor.companyEmail }}</span>
+        <span *ngIf="factor.contactPersonName">{{ factor.contactPersonName }}</span>
+        <span *ngIf="factor.contactPersonPhone">{{ factor.contactPersonPhone }}</span>
+        <span *ngIf="factor.submittedAt">
+          {{ 'ADMIN_FACTORS.SUBMITTED_AT' | translate }}: {{ factor.submittedAt | date:'dd.MM.yyyy HH:mm' }}
+        </span>
+        <span *ngIf="factor.adminComment">{{ factor.adminComment }}</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="admin-factors__pagination" *ngIf="!isLoading && !accessDenied && !hasError && factors.length && pageable && pageable.totalPages > 1">
+    <button type="button" class="admin-factors__ghost-button" [disabled]="pageable.first" (click)="openPreviousPage()">
+      {{ 'ADMIN_FACTORS.PREVIOUS_PAGE' | translate }}
+    </button>
+    <button type="button" class="admin-factors__ghost-button" [disabled]="pageable.last" (click)="openNextPage()">
+      {{ 'ADMIN_FACTORS.NEXT_PAGE' | translate }}
+    </button>
+  </div>
+</div>

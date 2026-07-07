@@ -1,0 +1,200 @@
+<div class="factor-offer-form">
+  <div class="factor-offer-form__intro" *ngIf="!isLoading && application">
+    {{ 'FACTOR_OFFER_FORM.INTRO_NOTE' | translate }}
+  </div>
+
+  <div class="factor-offer-form__hero" *ngIf="!isLoading && application">
+    <div>
+      <span class="factor-offer-form__eyebrow">{{ 'FACTOR_OFFER_FORM.EYEBROW' | translate }}</span>
+      <h2 class="factor-offer-form__title">{{ application.publicTitle }}</h2>
+      <p class="factor-offer-form__description">{{ 'FACTOR_OFFER_FORM.DESCRIPTION' | translate }}</p>
+    </div>
+
+    <div class="factor-offer-form__hero-side">
+      <div class="factor-offer-form__metric">
+        <span>{{ 'FACTOR_OFFER_FORM.APPLICATION_STATUS' | translate }}</span>
+        <strong>{{ getApplicationStatusKey() | translate }}</strong>
+      </div>
+
+      <div class="factor-offer-form__metric" *ngIf="application.winProbability !== undefined && application.winProbability !== null">
+        <span>{{ 'FACTOR_OFFER_FORM.WIN_PROBABILITY' | translate }}</span>
+        <strong>{{ application.winProbability }}%</strong>
+      </div>
+
+      <div class="factor-offer-form__metric" *ngIf="hasExistingDraft()">
+        <span>{{ 'FACTOR_OFFER_FORM.DRAFT_STATUS' | translate }}</span>
+        <strong>{{ getOfferStatusKey() | translate }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="factor-offer-form__state" *ngIf="isLoading">
+    <h3>{{ 'FACTOR_OFFER_FORM.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_OFFER_FORM.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="factor-offer-form__state factor-offer-form__state--danger" *ngIf="accessDenied">
+    <h3>{{ 'FACTOR_OFFER_FORM.ACCESS_DENIED_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_OFFER_FORM.ACCESS_DENIED_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="factor-offer-form__state factor-offer-form__state--danger" *ngIf="!isLoading && loadError">
+    <h3>{{ 'FACTOR_OFFER_FORM.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_OFFER_FORM.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="factor-offer-form__state" *ngIf="!isLoading && !loadError && !accessDenied && activeOffer">
+    <h3>{{ 'FACTOR_OFFER_FORM.ACTIVE_EXISTS_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_OFFER_FORM.ACTIVE_EXISTS_DESCRIPTION' | translate }}</p>
+    <div class="factor-offer-form__state-actions">
+      <a [routerLink]="['/factor/offers', activeOffer.id]" class="factor-offer-form__secondary-link">
+        {{ 'FACTOR_OFFER_FORM.OPEN_ACTIVE_OFFER' | translate }}
+      </a>
+      <a routerLink="/factor/offers" class="factor-offer-form__secondary-link">
+        {{ 'FACTOR_OFFER_FORM.OPEN_OFFERS' | translate }}
+      </a>
+    </div>
+  </div>
+
+  <div class="factor-offer-form__layout" *ngIf="!isLoading && !loadError && !accessDenied && application && !activeOffer">
+    <form class="factor-offer-form__form" [formGroup]="form" (ngSubmit)="saveDraft()">
+      <div class="factor-offer-form__section">
+        <div class="factor-offer-form__section-header">
+          <h3>{{ 'FACTOR_OFFER_FORM.SECTION_OFFER' | translate }}</h3>
+          <p>{{ 'FACTOR_OFFER_FORM.SECTION_OFFER_HINT' | translate }}</p>
+        </div>
+
+        <div class="factor-offer-form__grid">
+          <label class="factor-offer-form__field">
+            <span>{{ 'FACTOR_OFFER_FORM.FIELDS.OFFERED_AMOUNT' | translate }}</span>
+            <input type="number" min="0" step="0.01" formControlName="offeredAmount">
+            <small *ngIf="form.controls.offeredAmount.touched && form.controls.offeredAmount.invalid">
+              {{ 'FACTOR_OFFER_FORM.VALIDATION.OFFERED_AMOUNT' | translate }}
+            </small>
+          </label>
+
+          <label class="factor-offer-form__field">
+            <span>{{ 'FACTOR_OFFER_FORM.FIELDS.COMMISSION_PERCENT' | translate }}</span>
+            <input type="number" min="0" max="100" step="0.01" formControlName="commissionPercent">
+            <small *ngIf="form.controls.commissionPercent.touched && form.controls.commissionPercent.invalid">
+              {{ 'FACTOR_OFFER_FORM.VALIDATION.COMMISSION_PERCENT' | translate }}
+            </small>
+          </label>
+        </div>
+
+        <label class="factor-offer-form__field">
+          <span>{{ 'FACTOR_OFFER_FORM.FIELDS.VALID_UNTIL' | translate }}</span>
+          <input type="datetime-local" formControlName="validUntil">
+          <small *ngIf="form.controls.validUntil.touched && form.controls.validUntil.invalid">
+            {{ 'FACTOR_OFFER_FORM.VALIDATION.VALID_UNTIL' | translate }}
+          </small>
+        </label>
+
+        <label class="factor-offer-form__field">
+          <span>{{ 'FACTOR_OFFER_FORM.FIELDS.CONDITIONS' | translate }}</span>
+          <textarea rows="8" formControlName="conditionsText"></textarea>
+          <small *ngIf="form.controls.conditionsText.touched && form.controls.conditionsText.invalid">
+            {{ 'FACTOR_OFFER_FORM.VALIDATION.CONDITIONS' | translate }}
+          </small>
+        </label>
+      </div>
+
+      <div class="factor-offer-form__section">
+        <div class="factor-offer-form__section-header">
+          <h3>{{ 'FACTOR_OFFER_FORM.CONTRACT_TITLE' | translate }}</h3>
+          <p>{{ 'FACTOR_OFFER_FORM.CONTRACT_HINT' | translate }}</p>
+        </div>
+
+        <app-file-uploader (uploadedFilesCount)="uploadedFilesCount($event)"></app-file-uploader>
+
+        <div class="factor-offer-form__contract-toolbar">
+          <button
+            type="button"
+            class="factor-offer-form__ghost-button"
+            [disabled]="isUploadingContract || isSaving || isSending"
+            (click)="openContractPicker()">
+            {{ 'FACTOR_OFFER_FORM.PICK_CONTRACT' | translate }}
+          </button>
+
+          <button
+            type="button"
+            class="factor-offer-form__accent-button"
+            [disabled]="!files.length || isUploadingContract || isSaving || isSending"
+            (click)="uploadContract()">
+            {{ isUploadingContract ? ('FACTOR_OFFER_FORM.UPLOADING_CONTRACT' | translate) : ('FACTOR_OFFER_FORM.UPLOAD_CONTRACT' | translate) }}
+          </button>
+
+          <span class="factor-offer-form__note" *ngIf="filesCount">
+            {{ 'FACTOR_OFFER_FORM.CONTRACT_SELECTED_COUNT' | translate:{ count: filesCount } }}
+          </span>
+        </div>
+
+        <div class="factor-offer-form__contract-card" *ngIf="hasContract() && contractFile">
+          <strong>{{ contractFile.contractOriginalFileName }}</strong>
+          <span>{{ contractFile.contractMimeType || ('FACTOR_OFFER_FORM.UNKNOWN_FILE_TYPE' | translate) }}</span>
+        </div>
+
+        <p class="factor-offer-form__success" *ngIf="contractUploadSucceeded">
+          {{ 'FACTOR_OFFER_FORM.CONTRACT_UPLOAD_SUCCESS' | translate }}
+        </p>
+        <p class="factor-offer-form__error-text" *ngIf="contractUploadErrorCode">
+          {{ getErrorTranslationKey(contractUploadErrorCode, 'FACTOR_OFFER_FORM.CONTRACT_UPLOAD_ERROR' ) | translate }}
+        </p>
+      </div>
+
+      <div class="factor-offer-form__actions">
+        <button class="factor-offer-form__primary-button" type="submit" [disabled]="isSaving || isSending || isUploadingContract">
+          {{ isSaving ? ('FACTOR_OFFER_FORM.SAVING' | translate) : ('FACTOR_OFFER_FORM.SAVE' | translate) }}
+        </button>
+
+        <button
+          class="factor-offer-form__accent-button"
+          type="button"
+          [disabled]="isSaving || isSending || isUploadingContract"
+          (click)="sendOffer()">
+          {{ isSending ? ('FACTOR_OFFER_FORM.SENDING' | translate) : ('FACTOR_OFFER_FORM.SEND' | translate) }}
+        </button>
+
+        <a routerLink="/factor/offers" class="factor-offer-form__secondary-link">
+          {{ 'FACTOR_OFFER_FORM.OPEN_OFFERS' | translate }}
+        </a>
+        <a [routerLink]="['/factor/applications', application.id]" class="factor-offer-form__secondary-link">
+          {{ 'FACTOR_OFFER_FORM.BACK_TO_APPLICATION' | translate }}
+        </a>
+      </div>
+
+      <p class="factor-offer-form__success" *ngIf="saveSucceeded">
+        {{ 'FACTOR_OFFER_FORM.SAVE_SUCCESS' | translate }}
+      </p>
+      <p class="factor-offer-form__error-text" *ngIf="saveErrorCode">
+        {{ getErrorTranslationKey(saveErrorCode, 'FACTOR_OFFER_FORM.SAVE_ERROR') | translate }}
+      </p>
+      <p class="factor-offer-form__error-text" *ngIf="sendErrorCode">
+        {{ getErrorTranslationKey(sendErrorCode, 'FACTOR_OFFER_FORM.SEND_ERROR') | translate }}
+      </p>
+    </form>
+
+    <aside class="factor-offer-form__sidebar">
+      <section class="factor-offer-form__card">
+        <span class="factor-offer-form__card-eyebrow">{{ 'FACTOR_OFFER_FORM.APPLICATION_CARD_TITLE' | translate }}</span>
+        <p class="factor-offer-form__card-text">{{ application.anonymizedSummary || ('FACTOR_OFFER_FORM.NO_SUMMARY' | translate) }}</p>
+      </section>
+
+      <section class="factor-offer-form__card">
+        <span class="factor-offer-form__card-eyebrow">{{ 'FACTOR_OFFER_FORM.APPLICATION_STATS_TITLE' | translate }}</span>
+        <p class="factor-offer-form__card-text" *ngIf="application.requestedAmount !== undefined && application.requestedAmount !== null">
+          {{ 'FACTOR_OFFER_FORM.REQUESTED_AMOUNT' | translate }}: {{ application.requestedAmount | number:'1.0-2' }}
+        </p>
+        <p class="factor-offer-form__card-text" *ngIf="application.claimAmount !== undefined && application.claimAmount !== null">
+          {{ 'FACTOR_OFFER_FORM.CLAIM_AMOUNT' | translate }}: {{ application.claimAmount | number:'1.0-2' }}
+        </p>
+        <p class="factor-offer-form__card-text" *ngIf="application.regionCode">
+          {{ 'FACTOR_OFFER_FORM.REGION' | translate }}: {{ application.regionCode }}
+        </p>
+        <p class="factor-offer-form__card-text" *ngIf="application.caseStage">
+          {{ 'FACTOR_OFFER_FORM.CASE_STAGE' | translate }}: {{ application.caseStage }}
+        </p>
+      </section>
+    </aside>
+  </div>
+</div>

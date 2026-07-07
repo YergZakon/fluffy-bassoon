@@ -1,0 +1,219 @@
+.admin-application-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+}
+
+.admin-application-detail__hero,
+.admin-application-detail__summary,
+.admin-application-detail__panel,
+.admin-application-detail__state,
+.admin-application-detail__entity-card,
+.admin-application-detail__timeline-item {
+  background: #ffffff;
+  border: 1px solid #d9e1ec;
+  border-radius: 20px;
+  box-shadow: 0 20px 45px rgba(28, 43, 68, 0.08);
+}
+
+.admin-application-detail__hero,
+.admin-application-detail__summary,
+.admin-application-detail__panel,
+.admin-application-detail__state {
+  padding: 24px;
+}
+
+.admin-application-detail__hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.admin-application-detail__eyebrow {
+  display: inline-flex;
+  margin-bottom: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #e8f0ff;
+  color: #2757b0;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.admin-application-detail__hero h2,
+.admin-application-detail__panel h3 {
+  margin: 0 0 8px;
+  color: #17324d;
+}
+
+.admin-application-detail__hero p,
+.admin-application-detail__panel p,
+.admin-application-detail__state p {
+  margin: 0;
+  color: #5c7088;
+  line-height: 1.6;
+}
+
+.admin-application-detail__hero-link,
+.admin-application-detail__ghost-button {
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 18px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-application-detail__hero-link {
+  background: linear-gradient(135deg, #2757b0, #153f8b);
+  color: #ffffff;
+}
+
+.admin-application-detail__ghost-button {
+  background: #eef4f8;
+  color: #17324d;
+}
+
+.admin-application-detail__summary,
+.admin-application-detail__summary-meta,
+.admin-application-detail__document,
+.admin-application-detail__entity-head,
+.admin-application-detail__entity-body,
+.admin-application-detail__entity-actions,
+.admin-application-detail__timeline-head,
+.admin-application-detail__timeline-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.admin-application-detail__status-label,
+.admin-application-detail__properties span,
+.admin-application-detail__comment span,
+.admin-application-detail__chips > span {
+  display: block;
+  margin-bottom: 6px;
+  color: #6c8098;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-application-detail__layout {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 20px;
+}
+
+.admin-application-detail__properties {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.admin-application-detail__properties strong {
+  color: #17324d;
+}
+
+.admin-application-detail__comment {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #fff9e6;
+}
+
+.admin-application-detail__analysis-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.admin-application-detail__analysis-metrics strong {
+  color: #17324d;
+}
+
+.admin-application-detail__chips {
+  margin-top: 16px;
+}
+
+.admin-application-detail__chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-application-detail__chip {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: #eef4f8;
+  color: #294763;
+  font-size: 13px;
+}
+
+.admin-application-detail__documents,
+.admin-application-detail__cards,
+.admin-application-detail__timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-application-detail__document,
+.admin-application-detail__entity-card,
+.admin-application-detail__timeline-item {
+  padding: 16px 18px;
+}
+
+.admin-application-detail__entity-card--link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.admin-application-detail__entity-body,
+.admin-application-detail__timeline-meta {
+  color: #5c7088;
+  font-size: 14px;
+}
+
+.admin-application-detail__timeline-payload {
+  margin: 12px 0 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: #0e2236;
+  color: #d8ecff;
+  overflow: auto;
+  font-size: 12px;
+}
+
+.admin-application-detail__state--danger {
+  border-color: #f3c2c2;
+  background: #fff7f7;
+}
+
+@media (max-width: 960px) {
+  .admin-application-detail__hero,
+  .admin-application-detail__summary,
+  .admin-application-detail__document,
+  .admin-application-detail__entity-head,
+  .admin-application-detail__entity-body,
+  .admin-application-detail__entity-actions,
+  .admin-application-detail__timeline-head,
+  .admin-application-detail__timeline-meta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .admin-application-detail__layout,
+  .admin-application-detail__properties,
+  .admin-application-detail__analysis-metrics {
+    grid-template-columns: 1fr;
+  }
+}

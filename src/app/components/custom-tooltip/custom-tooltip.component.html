@@ -1,0 +1,8 @@
+
+<div
+  [class.active]="tooltip"
+  [style]="{top: tooltip?.y+'px', left: tooltip?.x+'px'}"
+  [ngClass]="tooltip?.position"
+  class="custom-tooltip">
+  {{tooltip?.text}}
+</div>

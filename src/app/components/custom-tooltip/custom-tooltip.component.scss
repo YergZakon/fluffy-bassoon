@@ -1,0 +1,33 @@
+
+.custom-tooltip {
+  width: 100%;
+  max-width: 320px;
+  position: absolute;
+  border-radius: 6px;
+  background: #FFF;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 0;
+  box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.04);
+  z-index: -100px;
+  opacity: 0;
+  transition: opacity 0.3s;
+
+  &.active {
+    z-index: 10;
+    opacity: 1;
+    padding: 10px;
+  }
+
+  &.center-right {
+    top: 50%;
+    right: 100%;
+    transform: translate(8px, -50%);
+  }
+
+  &.right-bottom {
+    top: 100%;
+    right: 0;
+    transform: translate(-100%, 20px);
+  }
+}

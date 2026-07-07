@@ -1,0 +1,35 @@
+<div class="file-uploader">
+  <input
+    #fileInput
+    type="file"
+    accept=".doc,.docx,.pdf"
+    hidden
+    [attr.multiple]="true"
+    (change)="onFileSelected($event)"/>
+
+  <ul
+    *ngIf="uploadedFiles.length > 0"
+    [class.active]="uploadedFiles.length > 0"
+    class="file-uploader__list">
+    <li
+      *ngFor="let file of uploadedFiles; let i = index"
+      class="file-uploader__list-item">
+      <img
+        src="assets/img/document.svg"
+        alt="Document"
+        class="icon">
+      <span class="file-name">
+        {{ file.name }}
+      </span>
+
+      <button
+        (click)="removeFile(i)"
+        class="close-btn">
+        <img
+          src="assets/img/close-modal.svg"
+          alt="Close"
+          class="close-btn__icon">
+      </button>
+    </li>
+  </ul>
+</div>

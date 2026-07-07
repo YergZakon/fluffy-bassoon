@@ -1,0 +1,69 @@
+@import "../../../../../assets/styles/colors";
+
+.custom-input {
+  padding: 24px;
+  border-radius: 12px;
+  background-color: $positive-bg;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+
+  &__head-left {
+    display: flex;
+    align-items: center;
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      display: block;
+      object-fit: contain;
+      margin-right: 8px;
+    }
+
+    .text {
+      font-size: 18px;
+      font-weight: 500;
+      &__required {
+        color: $input-error;
+      }
+    }
+  }
+
+  &__head-right {
+    .icon {
+      transition: .3s all;
+      &.open {
+        transform: rotate(90deg);
+      }
+    }
+  }
+
+  &__body {
+    max-height: 0;
+    overflow-y: hidden;
+    transition: .3s max-height;
+    &.open {
+      max-height: 300px;
+    }
+  }
+
+  &__body-input {
+    margin-top: 16px;
+    border-radius: 12px;
+    border: 1px solid $border-input;
+    width: 100%;
+    //background-color: transparent;
+    padding: 16px;
+    overflow: hidden;
+    resize: none;
+  }
+
+  &__body-error {
+    font-size: 12px;
+    color: $input-error;
+  }
+}

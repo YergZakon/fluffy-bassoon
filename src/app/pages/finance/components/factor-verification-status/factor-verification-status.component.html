@@ -1,0 +1,178 @@
+<div class="factor-verification">
+  <div class="factor-verification__hero">
+    <div>
+      <span class="factor-verification__eyebrow">{{ 'FACTOR_VERIFICATION.EYEBROW' | translate }}</span>
+      <h2 class="factor-verification__title">{{ 'FACTOR_VERIFICATION.TITLE' | translate }}</h2>
+      <p class="factor-verification__description">{{ 'FACTOR_VERIFICATION.DESCRIPTION' | translate }}</p>
+    </div>
+
+    <div class="factor-verification__hero-actions">
+      <a routerLink="/factor/marketplace" class="factor-verification__hero-link">
+        {{ 'FACTOR_VERIFICATION.OPEN_MARKETPLACE' | translate }}
+      </a>
+    </div>
+  </div>
+
+  <div class="factor-verification__state" *ngIf="isLoading">
+    <h3>{{ 'FACTOR_VERIFICATION.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_VERIFICATION.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="factor-verification__state factor-verification__state--danger" *ngIf="!isLoading && hasError">
+    <h3>{{ 'FACTOR_VERIFICATION.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_VERIFICATION.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !hasError && profile">
+    <div class="factor-verification__status-card">
+      <div>
+        <span class="factor-verification__status-label">{{ 'FACTOR_VERIFICATION.STATUS_LABEL' | translate }}</span>
+        <strong>{{ getStatusKey(profile.status) | translate }}</strong>
+      </div>
+
+      <div class="factor-verification__status-meta">
+        <span *ngIf="profile.submittedAt">
+          {{ 'FACTOR_VERIFICATION.SUBMITTED_AT' | translate }}: {{ profile.submittedAt | date:'dd.MM.yyyy HH:mm' }}
+        </span>
+        <span *ngIf="profile.verifiedAt">
+          {{ 'FACTOR_VERIFICATION.VERIFIED_AT' | translate }}: {{ profile.verifiedAt | date:'dd.MM.yyyy HH:mm' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="factor-verification__admin-comment" *ngIf="profile.adminComment">
+      <h3>{{ 'FACTOR_VERIFICATION.ADMIN_COMMENT_TITLE' | translate }}</h3>
+      <p>{{ profile.adminComment }}</p>
+    </div>
+
+    <div class="factor-verification__success" *ngIf="saveSucceeded">
+      {{ 'FACTOR_VERIFICATION.SAVE_SUCCESS' | translate }}
+    </div>
+    <div class="factor-verification__success" *ngIf="submitSucceeded">
+      {{ 'FACTOR_VERIFICATION.SUBMIT_SUCCESS' | translate }}
+    </div>
+    <div class="factor-verification__error" *ngIf="saveErrorCode">
+      {{ getErrorTranslationKey(saveErrorCode, 'FACTOR_VERIFICATION.SAVE_ERROR') | translate }}
+    </div>
+    <div class="factor-verification__error" *ngIf="submitErrorCode">
+      {{ getErrorTranslationKey(submitErrorCode, 'FACTOR_VERIFICATION.SUBMIT_ERROR') | translate }}
+    </div>
+
+    <div class="factor-verification__panel">
+      <div class="factor-verification__panel-head">
+        <div>
+          <h3>{{ 'FACTOR_VERIFICATION.FORM_TITLE' | translate }}</h3>
+          <p>{{ canEdit() ? ('FACTOR_VERIFICATION.FORM_HINT' | translate) : ('FACTOR_VERIFICATION.FORM_READONLY_HINT' | translate) }}</p>
+        </div>
+      </div>
+
+      <div class="factor-verification__form-grid">
+        <label class="factor-verification__field">
+          <span>{{ 'FACTOR_VERIFICATION.FIELDS.COMPANY_NAME' | translate }}</span>
+          <input type="text" [(ngModel)]="form.companyName" name="companyName" [disabled]="!canEdit()">
+        </label>
+
+        <label class="factor-verification__field">
+          <span>{{ 'FACTOR_VERIFICATION.FIELDS.BIN' | translate }}</span>
+          <input type="text" [(ngModel)]="form.bin" name="bin" [disabled]="!canEdit()">
+        </label>
+
+        <label class="factor-verification__field factor-verification__field--wide">
+          <span>{{ 'FACTOR_VERIFICATION.FIELDS.LEGAL_ADDRESS' | translate }}</span>
+          <input type="text" [(ngModel)]="form.legalAddress" name="legalAddress" [disabled]="!canEdit()">
+        </label>
+
+        <label class="factor-verification__field">
+          <span>{{ 'FACTOR_VERIFICATION.FIELDS.WEBSITE' | translate }}</span>
+          <input type="text" [(ngModel)]="form.website" name="website" [disabled]="!canEdit()">
+        </label>
+
+        <label class="factor-verification__field">
+          <span>{{ 'FACTOR_VERIFICATION.FIELDS.CONTACT_PERSON' | translate }}</span>
+          <input type="text" [(ngModel)]="form.contactPersonName" name="contactPersonName" [disabled]="!canEdit()">
+        </label>
+
+        <label class="factor-verification__field">
+          <span>{{ 'FACTOR_VERIFICATION.FIELDS.CONTACT_PHONE' | translate }}</span>
+          <input type="text" [(ngModel)]="form.contactPersonPhone" name="contactPersonPhone" [disabled]="!canEdit()">
+        </label>
+
+        <label class="factor-verification__field">
+          <span>{{ 'FACTOR_VERIFICATION.FIELDS.COMPANY_EMAIL' | translate }}</span>
+          <input type="email" [(ngModel)]="form.companyEmail" name="companyEmail" [disabled]="!canEdit()">
+        </label>
+      </div>
+
+      <div class="factor-verification__actions">
+        <button type="button" class="factor-verification__ghost-button" [disabled]="!canEdit() || isSaving || isSubmitting" (click)="save()">
+          {{ isSaving ? ('FACTOR_VERIFICATION.SAVING' | translate) : ('FACTOR_VERIFICATION.SAVE' | translate) }}
+        </button>
+        <button type="button" class="factor-verification__primary-button" [disabled]="isSaving || isSubmitting || !canSubmitProfile()" (click)="submit()">
+          {{ isSubmitting ? ('FACTOR_VERIFICATION.SUBMITTING' | translate) : ('FACTOR_VERIFICATION.SUBMIT' | translate) }}
+        </button>
+        <button *ngIf="profile.verified" type="button" class="factor-verification__hero-link" (click)="openMarketplace()">
+          {{ 'FACTOR_VERIFICATION.OPEN_MARKETPLACE' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <div class="factor-verification__panel">
+      <div class="factor-verification__panel-head">
+        <div>
+          <h3>{{ 'FACTOR_VERIFICATION.DOCUMENTS_TITLE' | translate }}</h3>
+          <p>{{ canManageDocuments() ? ('FACTOR_VERIFICATION.DOCUMENTS_HINT' | translate) : ('FACTOR_VERIFICATION.DOCUMENTS_READONLY_HINT' | translate) }}</p>
+        </div>
+      </div>
+
+      <div class="factor-verification__success" *ngIf="documentUploadSucceeded">
+        {{ 'FACTOR_VERIFICATION.DOCUMENTS_UPLOAD_SUCCESS' | translate }}
+      </div>
+      <div class="factor-verification__success" *ngIf="documentDeleteSucceeded">
+        {{ 'FACTOR_VERIFICATION.DOCUMENTS_DELETE_SUCCESS' | translate }}
+      </div>
+      <div class="factor-verification__error" *ngIf="documentUploadErrorCode">
+        {{ getErrorTranslationKey(documentUploadErrorCode, 'FACTOR_VERIFICATION.DOCUMENTS_UPLOAD_ERROR') | translate }}
+      </div>
+      <div class="factor-verification__error" *ngIf="documentDeleteErrorCode">
+        {{ getErrorTranslationKey(documentDeleteErrorCode, 'FACTOR_VERIFICATION.DOCUMENTS_DELETE_ERROR') | translate }}
+      </div>
+
+      <div class="factor-verification__document-actions" *ngIf="canManageDocuments()">
+        <input type="file" multiple (change)="onFilesSelected($event)">
+        <button type="button" class="factor-verification__ghost-button" [disabled]="!hasSelectedFiles() || isUploadingDocuments" (click)="attachDocuments()">
+          {{ isUploadingDocuments ? ('FACTOR_VERIFICATION.DOCUMENTS_UPLOADING' | translate) : ('FACTOR_VERIFICATION.DOCUMENTS_ATTACH' | translate) }}
+        </button>
+      </div>
+
+      <div class="factor-verification__state" *ngIf="isDocumentsLoading">
+        <p>{{ 'FACTOR_VERIFICATION.DOCUMENTS_LOADING' | translate }}</p>
+      </div>
+
+      <div class="factor-verification__state" *ngIf="!isDocumentsLoading && !documents.length">
+        <p>{{ 'FACTOR_VERIFICATION.DOCUMENTS_EMPTY' | translate }}</p>
+      </div>
+
+      <div class="factor-verification__documents" *ngIf="!isDocumentsLoading && documents.length">
+        <div class="factor-verification__document" *ngFor="let document of documents">
+          <div>
+            <strong>{{ document.originalFileName }}</strong>
+            <span>{{ document.documentCategory }}</span>
+          </div>
+          <div class="factor-verification__document-buttons">
+            <button type="button" class="factor-verification__inline-button" (click)="downloadDocument(document)">
+              {{ 'FACTOR_VERIFICATION.DOCUMENTS_DOWNLOAD' | translate }}
+            </button>
+            <button
+              *ngIf="canManageDocuments()"
+              type="button"
+              class="factor-verification__inline-button factor-verification__inline-button--danger"
+              [disabled]="removingDocumentId === document.id"
+              (click)="deleteDocument(document)">
+              {{ removingDocumentId === document.id ? ('FACTOR_VERIFICATION.DOCUMENTS_DELETING' | translate) : ('FACTOR_VERIFICATION.DOCUMENTS_DELETE' | translate) }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

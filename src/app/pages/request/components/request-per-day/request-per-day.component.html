@@ -1,0 +1,10 @@
+<div class="request-per-day">
+  <div class="request-per-day__item">
+    <h3 class="request-per-day__item-headline">{{item?.data}}</h3>
+    <app-request-item
+      *ngFor="let item of item?.requestList"
+      [item]="item"
+      (selectRequestEvent)="selectRequest()">
+    </app-request-item>
+  </div>
+</div>

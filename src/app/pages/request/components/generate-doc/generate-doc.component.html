@@ -1,0 +1,29 @@
+<div class="generate-doc">
+  <div
+    *ngIf="template"
+    class="generate-doc__dialog">
+    <p class="generate-doc__dialog-text">
+      {{'REQUEST.GENERATE_DESCRIPTION' | translate}}
+    </p>
+    <button
+      (click)="openForm()"
+      class="btn btn-icon btn-accent">
+      <img src="assets/img/generate.svg">
+      {{'REQUEST.GENERATE' | translate}}
+    </button>
+  </div>
+
+  <div
+    *ngIf="generatedFile"
+    class="generate-doc__download">
+    <p class="generate-doc__download-text">
+      {{'REQUEST.DOWNLOAD_DESCRIPTION' | translate}}
+    </p>
+    <button
+      class="btn btn-icon btn-accent"
+      (click)="downloadFile()">
+      <img src="assets/img/download.svg">
+      {{'REQUEST.DOWNLOAD' | translate}}
+    </button>
+  </div>
+</div>

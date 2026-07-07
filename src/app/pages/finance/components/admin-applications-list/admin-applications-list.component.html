@@ -1,0 +1,110 @@
+<div class="admin-applications">
+  <div class="admin-applications__hero">
+    <div>
+      <span class="admin-applications__eyebrow">{{ 'ADMIN_APPLICATIONS.EYEBROW' | translate }}</span>
+      <h2>{{ 'ADMIN_APPLICATIONS.TITLE' | translate }}</h2>
+      <p>{{ 'ADMIN_APPLICATIONS.DESCRIPTION' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="admin-applications__panel">
+    <label class="admin-applications__field">
+      <span>{{ 'ADMIN_APPLICATIONS.FILTERS.STATUS' | translate }}</span>
+      <select [(ngModel)]="filters.status" name="status">
+        <option value="">{{ 'ADMIN_APPLICATIONS.FILTERS.ALL' | translate }}</option>
+        <option *ngFor="let status of statuses" [value]="status">
+          {{ getStatusKey(status) | translate }}
+        </option>
+      </select>
+    </label>
+
+    <label class="admin-applications__field">
+      <span>{{ 'ADMIN_APPLICATIONS.FILTERS.CASE_STAGE' | translate }}</span>
+      <input type="text" [(ngModel)]="filters.caseStage" name="caseStage">
+    </label>
+
+    <label class="admin-applications__field">
+      <span>{{ 'ADMIN_APPLICATIONS.FILTERS.REGION_CODE' | translate }}</span>
+      <input type="text" [(ngModel)]="filters.regionCode" name="regionCode">
+    </label>
+
+    <label class="admin-applications__field admin-applications__field--wide">
+      <span>{{ 'ADMIN_APPLICATIONS.FILTERS.SEARCH' | translate }}</span>
+      <input type="text" [(ngModel)]="filters.search" name="search">
+    </label>
+
+    <div class="admin-applications__actions">
+      <button type="button" class="admin-applications__primary-button" (click)="applyFilters()">
+        {{ 'ADMIN_APPLICATIONS.APPLY_FILTERS' | translate }}
+      </button>
+      <button type="button" class="admin-applications__ghost-button" (click)="resetFilters()">
+        {{ 'ADMIN_APPLICATIONS.RESET_FILTERS' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <div class="admin-applications__state" *ngIf="isLoading">
+    <h3>{{ 'ADMIN_APPLICATIONS.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_APPLICATIONS.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-applications__state admin-applications__state--danger" *ngIf="!isLoading && accessDenied">
+    <h3>{{ 'ADMIN_APPLICATIONS.ACCESS_DENIED_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_APPLICATIONS.ACCESS_DENIED_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-applications__state admin-applications__state--danger" *ngIf="!isLoading && !accessDenied && hasError">
+    <h3>{{ 'ADMIN_APPLICATIONS.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_APPLICATIONS.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-applications__state" *ngIf="!isLoading && !accessDenied && !hasError && !applications.length">
+    <h3>{{ 'ADMIN_APPLICATIONS.EMPTY_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_APPLICATIONS.EMPTY_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-applications__meta" *ngIf="!isLoading && !accessDenied && !hasError && applications.length">
+    <span>{{ 'ADMIN_APPLICATIONS.PAGE' | translate }} {{ getPageNumber() }} / {{ getTotalPages() }}</span>
+    <span>{{ 'ADMIN_APPLICATIONS.RESULTS' | translate:{ count: pageable?.totalElements || 0 } }}</span>
+  </div>
+
+  <div class="admin-applications__list" *ngIf="!isLoading && !accessDenied && !hasError && applications.length">
+    <a class="admin-applications__card" *ngFor="let application of applications" [routerLink]="['/admin/applications', application.id]">
+      <div class="admin-applications__card-head">
+        <strong>{{ application.title || ('ADMIN_APPLICATIONS.UNTITLED' | translate) }}</strong>
+        <span>{{ getStatusKey(application.status) | translate }}</span>
+      </div>
+      <div class="admin-applications__card-body">
+        <span>{{ 'ADMIN_APPLICATIONS.FIELDS.APPLICANT_ID' | translate }}: {{ application.applicantUserId }}</span>
+        <span *ngIf="application.requestedAmount !== undefined">
+          {{ 'ADMIN_APPLICATIONS.FIELDS.REQUESTED_AMOUNT' | translate }}: {{ application.requestedAmount | number:'1.0-2' }}
+        </span>
+        <span *ngIf="application.claimAmount !== undefined">
+          {{ 'ADMIN_APPLICATIONS.FIELDS.CLAIM_AMOUNT' | translate }}: {{ application.claimAmount | number:'1.0-2' }}
+        </span>
+        <span *ngIf="application.caseStage">
+          {{ 'ADMIN_APPLICATIONS.FIELDS.CASE_STAGE' | translate }}: {{ humanizeCode(application.caseStage) }}
+        </span>
+        <span *ngIf="application.regionCode">
+          {{ 'ADMIN_APPLICATIONS.FIELDS.REGION_CODE' | translate }}: {{ humanizeCode(application.regionCode) }}
+        </span>
+        <span *ngIf="application.publicationExpiresAt">
+          {{ 'ADMIN_APPLICATIONS.FIELDS.PUBLICATION_EXPIRES_AT' | translate }}:
+          {{ application.publicationExpiresAt | date:'dd.MM.yyyy HH:mm' }}
+        </span>
+        <span *ngIf="application.createdAt">
+          {{ 'ADMIN_APPLICATIONS.FIELDS.CREATED_AT' | translate }}: {{ application.createdAt | date:'dd.MM.yyyy HH:mm' }}
+        </span>
+      </div>
+    </a>
+  </div>
+
+  <div class="admin-applications__pagination" *ngIf="!isLoading && !accessDenied && !hasError && applications.length && pageable && pageable.totalPages > 1">
+    <button type="button" class="admin-applications__ghost-button" [disabled]="pageable.first" (click)="openPreviousPage()">
+      {{ 'ADMIN_APPLICATIONS.PREVIOUS_PAGE' | translate }}
+    </button>
+    <button type="button" class="admin-applications__ghost-button" [disabled]="pageable.last" (click)="openNextPage()">
+      {{ 'ADMIN_APPLICATIONS.NEXT_PAGE' | translate }}
+    </button>
+  </div>
+</div>

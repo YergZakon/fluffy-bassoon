@@ -1,0 +1,263 @@
+<div class="finance-hub">
+  <section class="finance-hub__hero">
+    <div class="finance-hub__hero-top">
+      <span class="finance-hub__eyebrow">{{ 'FINANCE_DASHBOARD.EYEBROW' | translate }}</span>
+      <a routerLink="/notifications" class="finance-hub__hero-link">
+        {{ 'FINANCE_DASHBOARD.OPEN_NOTIFICATIONS' | translate }}
+      </a>
+    </div>
+
+    <h2 class="finance-hub__title">{{ 'FINANCE_DASHBOARD.TITLE' | translate }}</h2>
+    <p class="finance-hub__description">{{ 'FINANCE_DASHBOARD.DESCRIPTION' | translate }}</p>
+
+    <div class="finance-hub__actions">
+      <a routerLink="/request" class="finance-hub__action finance-hub__action--secondary">
+        {{ 'FINANCE_DASHBOARD.SHORTCUT_NEW_ANALYSIS' | translate }}
+      </a>
+      <a routerLink="/funding/applications" class="finance-hub__action">
+        {{ 'FINANCE_DASHBOARD.SHORTCUT_APPLICATIONS' | translate }}
+      </a>
+      <a routerLink="/notifications" class="finance-hub__action">
+        {{ 'FINANCE_DASHBOARD.SHORTCUT_NOTIFICATIONS' | translate }}
+      </a>
+    </div>
+  </section>
+
+  <section class="finance-hub__loading" *ngIf="isLoading">
+    <h3>{{ 'FINANCE_DASHBOARD.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'FINANCE_DASHBOARD.LOADING_DESCRIPTION' | translate }}</p>
+  </section>
+
+  <ng-container *ngIf="!isLoading">
+    <div class="finance-hub__grid">
+      <section class="finance-card finance-card--journey">
+        <div class="finance-card__header">
+          <span class="finance-card__label">{{ 'FINANCE_DASHBOARD.USER_STEPS_TITLE' | translate }}</span>
+        </div>
+
+        <div class="finance-steps">
+          <div class="finance-step">
+            <strong>1</strong>
+            <p>{{ 'FINANCE_DASHBOARD.USER_STEP_1' | translate }}</p>
+          </div>
+          <div class="finance-step">
+            <strong>2</strong>
+            <p>{{ 'FINANCE_DASHBOARD.USER_STEP_2' | translate }}</p>
+          </div>
+          <div class="finance-step">
+            <strong>3</strong>
+            <p>{{ 'FINANCE_DASHBOARD.USER_STEP_3' | translate }}</p>
+          </div>
+          <div class="finance-step">
+            <strong>4</strong>
+            <p>{{ 'FINANCE_DASHBOARD.USER_STEP_4' | translate }}</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="finance-card">
+        <div class="finance-card__header">
+          <span class="finance-card__label">{{ 'FINANCE_DASHBOARD.NOTIFICATIONS_TITLE' | translate }}</span>
+          <span class="finance-card__badge" [class.finance-card__badge--muted]="unreadCount === 0">
+            {{ unreadCount }}
+          </span>
+        </div>
+
+        <p class="finance-card__text">{{ 'FINANCE_DASHBOARD.NOTIFICATIONS_DESCRIPTION' | translate }}</p>
+
+        <div class="finance-metric-grid">
+          <div class="finance-metric">
+            <span>{{ 'FINANCE_DASHBOARD.UNREAD_COUNT' | translate }}</span>
+            <strong>{{ unreadCount }}</strong>
+          </div>
+        </div>
+
+        <div class="finance-card__actions">
+          <a routerLink="/notifications" class="finance-card__action">
+            {{ 'FINANCE_DASHBOARD.OPEN_NOTIFICATIONS' | translate }}
+          </a>
+        </div>
+      </section>
+
+      <section class="finance-card">
+        <div class="finance-card__header">
+          <span class="finance-card__label">{{ 'FINANCE_MODULE.ROUTES.USER_APPLICATIONS_TITLE' | translate }}</span>
+        </div>
+
+        <p class="finance-card__text">{{ 'FINANCE_DASHBOARD.USER_CARD_DESCRIPTION' | translate }}</p>
+
+        <div class="finance-metric-grid">
+          <div class="finance-metric">
+            <span>{{ 'FINANCE_DASHBOARD.USER_APPLICATION_COUNT' | translate }}</span>
+            <strong>{{ applications.length }}</strong>
+          </div>
+        </div>
+
+        <ng-container *ngIf="latestApplication as application; else userEmptyState">
+          <div class="finance-card__panel">
+            <div class="finance-card__panel-row">
+              <span class="finance-card__panel-title">
+                {{ application.title || ('FINANCE_DASHBOARD.USER_LATEST_UNTITLED' | translate) }}
+              </span>
+              <span class="finance-card__status">
+                {{ getApplicationStatusKey(application.status) | translate }}
+              </span>
+            </div>
+            <p class="finance-card__panel-meta">
+              {{ 'FINANCE_DASHBOARD.USER_LATEST_CHAT' | translate }} #{{ application.chatId }}
+              <ng-container *ngIf="application.publicationExpiresAt">
+                · {{ 'FINANCE_APPLICATION.PUBLICATION_EXPIRES_AT' | translate }}
+                {{ application.publicationExpiresAt | date:'dd.MM.yyyy HH:mm' }}
+              </ng-container>
+            </p>
+          </div>
+        </ng-container>
+
+        <ng-template #userEmptyState>
+          <p class="finance-card__hint" *ngIf="!applicationsError">{{ 'FINANCE_DASHBOARD.USER_EMPTY' | translate }}</p>
+          <p class="finance-card__error" *ngIf="applicationsError">{{ 'FINANCE_DASHBOARD.USER_LOAD_ERROR' | translate }}</p>
+        </ng-template>
+
+        <div class="finance-card__actions">
+          <a routerLink="/funding/applications" class="finance-card__action">
+            {{ 'FINANCE_DASHBOARD.USER_OPEN_APPLICATIONS' | translate }}
+          </a>
+          <a
+            *ngIf="latestApplication as application"
+            [routerLink]="['/funding/applications', application.id]"
+            class="finance-card__action finance-card__action--secondary">
+            {{ 'FINANCE_DASHBOARD.USER_CONTINUE_APPLICATION' | translate }}
+          </a>
+          <a routerLink="/request" class="finance-card__action finance-card__action--secondary">
+            {{ 'FINANCE_DASHBOARD.SHORTCUT_NEW_ANALYSIS' | translate }}
+          </a>
+        </div>
+      </section>
+
+      <section class="finance-card">
+        <div class="finance-card__header">
+          <span class="finance-card__label">{{ 'FINANCE_DASHBOARD.FACTOR_CARD_TITLE' | translate }}</span>
+          <span class="finance-card__status" *ngIf="isVerifiedFactor()">
+            {{ 'FINANCE_DASHBOARD.FACTOR_STATUS_VERIFIED' | translate }}
+          </span>
+        </div>
+
+        <ng-container *ngIf="shouldLoadFactorProfile() && factorProfile; else factorStartState">
+          <ng-container *ngIf="factorProfile as profile">
+          <p class="finance-card__text">{{ 'FINANCE_DASHBOARD.FACTOR_VERIFIED_DESCRIPTION' | translate }}</p>
+
+          <div class="finance-card__panel">
+            <div class="finance-card__panel-row">
+              <span class="finance-card__panel-title">
+                {{ profile.companyName || ('FINANCE_DASHBOARD.FACTOR_UNNAMED' | translate) }}
+              </span>
+              <span class="finance-card__status">
+                {{ getFactorStatusKey(profile.status) | translate }}
+              </span>
+            </div>
+            <p class="finance-card__panel-meta" *ngIf="profile.companyEmail">{{ profile.companyEmail }}</p>
+          </div>
+
+          <div class="finance-card__actions">
+            <a
+              [routerLink]="profile.verified ? '/factor/marketplace' : '/factor/verification-status'"
+              class="finance-card__action">
+              {{ profile.verified
+                ? ('FINANCE_DASHBOARD.FACTOR_OPEN_MARKETPLACE' | translate)
+                : ('FINANCE_DASHBOARD.FACTOR_OPEN_VERIFICATION' | translate) }}
+            </a>
+            <a
+              *ngIf="profile.verified"
+              routerLink="/factor/offers"
+              class="finance-card__action finance-card__action--secondary">
+              {{ 'FINANCE_DASHBOARD.FACTOR_OPEN_OFFERS' | translate }}
+            </a>
+          </div>
+          </ng-container>
+        </ng-container>
+
+        <ng-template #factorStartState>
+          <p class="finance-card__text">{{ 'FINANCE_DASHBOARD.FACTOR_START_DESCRIPTION' | translate }}</p>
+          <p class="finance-card__error" *ngIf="factorProfileError">{{ 'FINANCE_DASHBOARD.FACTOR_LOAD_ERROR' | translate }}</p>
+          <div class="finance-card__actions">
+            <a routerLink="/factor/verification-status" class="finance-card__action">
+              {{ 'FINANCE_DASHBOARD.FACTOR_OPEN_VERIFICATION' | translate }}
+            </a>
+          </div>
+        </ng-template>
+      </section>
+
+      <section class="finance-card" *ngIf="isAdmin()">
+        <div class="finance-card__header">
+          <span class="finance-card__label">{{ 'FINANCE_DASHBOARD.ADMIN_CARD_TITLE' | translate }}</span>
+        </div>
+
+        <p class="finance-card__text">{{ 'FINANCE_DASHBOARD.ADMIN_CARD_DESCRIPTION' | translate }}</p>
+
+        <div class="finance-metric-grid">
+          <div class="finance-metric">
+            <span>{{ 'FINANCE_DASHBOARD.ADMIN_FACTORS' | translate }}</span>
+            <strong>{{ adminSummary?.factorsCount ?? '—' }}</strong>
+          </div>
+          <div class="finance-metric">
+            <span>{{ 'FINANCE_DASHBOARD.ADMIN_APPLICATIONS' | translate }}</span>
+            <strong>{{ adminSummary?.applicationsCount ?? '—' }}</strong>
+          </div>
+          <div class="finance-metric">
+            <span>{{ 'FINANCE_DASHBOARD.ADMIN_MATCHES' | translate }}</span>
+            <strong>{{ adminSummary?.matchesCount ?? '—' }}</strong>
+          </div>
+        </div>
+
+        <p class="finance-card__error" *ngIf="adminSummary?.hasError">{{ 'FINANCE_DASHBOARD.ADMIN_LOAD_ERROR' | translate }}</p>
+
+        <div class="finance-card__actions">
+          <a routerLink="/admin/factors" class="finance-card__action">
+            {{ 'FINANCE_DASHBOARD.ADMIN_OPEN_FACTORS' | translate }}
+          </a>
+          <a routerLink="/admin/applications" class="finance-card__action finance-card__action--secondary">
+            {{ 'FINANCE_DASHBOARD.ADMIN_OPEN_APPLICATIONS' | translate }}
+          </a>
+          <a routerLink="/admin/matches" class="finance-card__action finance-card__action--secondary">
+            {{ 'FINANCE_DASHBOARD.ADMIN_OPEN_MATCHES' | translate }}
+          </a>
+          <a routerLink="/admin/settings" class="finance-card__action finance-card__action--secondary">
+            {{ 'FINANCE_DASHBOARD.ADMIN_OPEN_SETTINGS' | translate }}
+          </a>
+        </div>
+      </section>
+
+      <section class="finance-card">
+        <div class="finance-card__header">
+          <span class="finance-card__label">{{ 'FINANCE_DASHBOARD.RULES_TITLE' | translate }}</span>
+        </div>
+
+        <p class="finance-card__text">{{ 'FINANCE_DASHBOARD.RULES_DESCRIPTION' | translate }}</p>
+
+        <div class="finance-metric-grid" *ngIf="referenceConfig as reference; else rulesUnavailable">
+          <div class="finance-metric">
+            <span>{{ 'FINANCE_MODULE.RULES.MIN_WIN' | translate }}</span>
+            <strong>{{ reference.minWinProbability }}%</strong>
+          </div>
+          <div class="finance-metric">
+            <span>{{ 'FINANCE_MODULE.RULES.PUBLICATION_DAYS' | translate }}</span>
+            <strong>{{ reference.publicationDurationBusinessDays }}</strong>
+          </div>
+          <div class="finance-metric">
+            <span>{{ 'FINANCE_MODULE.RULES.ANALYSIS_LIMIT' | translate }}</span>
+            <strong>{{ reference.additionalAnalysisLimitPerFactor }}</strong>
+          </div>
+          <div class="finance-metric">
+            <span>{{ 'FINANCE_MODULE.RULES.OFFER_WINDOW' | translate }}</span>
+            <strong>{{ reference.offerValidityMinDays }}-{{ reference.offerValidityMaxDays }}</strong>
+          </div>
+        </div>
+
+        <ng-template #rulesUnavailable>
+          <p class="finance-card__hint" *ngIf="!referenceError">{{ 'FINANCE_DASHBOARD.RULES_UNAVAILABLE' | translate }}</p>
+          <p class="finance-card__error" *ngIf="referenceError">{{ 'FINANCE_MODULE.REFERENCE_ERROR' | translate }}</p>
+        </ng-template>
+      </section>
+    </div>
+  </ng-container>
+</div>

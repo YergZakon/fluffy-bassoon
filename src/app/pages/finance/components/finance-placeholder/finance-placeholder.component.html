@@ -1,0 +1,102 @@
+<div class="finance-shell">
+  <div class="finance-shell__hero">
+    <div class="finance-shell__eyebrow-row">
+      <span class="finance-shell__eyebrow">{{ 'FINANCE_MODULE.HEADLINE' | translate }}</span>
+      <span class="finance-shell__zone">{{ getZoneBadgeKey() | translate }}</span>
+    </div>
+
+    <h2 class="finance-shell__title">{{ routeData.titleKey | translate }}</h2>
+    <p class="finance-shell__description">{{ routeData.descriptionKey | translate }}</p>
+
+    <div class="finance-shell__actions">
+      <a routerLink="/request" class="finance-shell__action finance-shell__action--secondary">
+        {{ 'FINANCE_MODULE.BACK_TO_REQUEST' | translate }}
+      </a>
+      <a routerLink="/funding/applications" class="finance-shell__action">
+        {{ 'FINANCE_MODULE.OPEN_USER_ZONE' | translate }}
+      </a>
+      <a routerLink="/factor/marketplace" class="finance-shell__action">
+        {{ 'FINANCE_MODULE.OPEN_FACTOR_ZONE' | translate }}
+      </a>
+      <a routerLink="/admin/settings" class="finance-shell__action">
+        {{ 'FINANCE_MODULE.OPEN_ADMIN_ZONE' | translate }}
+      </a>
+    </div>
+  </div>
+
+  <div class="finance-shell__grid">
+    <section class="finance-panel">
+      <div class="finance-panel__header">
+        <span class="finance-panel__label">{{ 'FINANCE_MODULE.ROUTE_LABEL' | translate }}</span>
+        <code class="finance-panel__value">{{ routePath }}</code>
+      </div>
+
+      <p class="finance-panel__text">{{ 'FINANCE_MODULE.ROUTE_HINT' | translate }}</p>
+    </section>
+
+    <section class="finance-panel">
+      <div class="finance-panel__header">
+        <span class="finance-panel__label">{{ 'FINANCE_MODULE.REFERENCE_TITLE' | translate }}</span>
+      </div>
+
+      <ng-container *ngIf="referenceConfig$ | async as referenceConfig; else referenceConfigState">
+        <div class="finance-rule-grid">
+          <div class="finance-rule-card">
+            <span>{{ 'FINANCE_MODULE.RULES.MIN_WIN' | translate }}</span>
+            <strong>{{ referenceConfig.minWinProbability }}%</strong>
+          </div>
+          <div class="finance-rule-card">
+            <span>{{ 'FINANCE_MODULE.RULES.PUBLICATION_DAYS' | translate }}</span>
+            <strong>{{ referenceConfig.publicationDurationBusinessDays }}</strong>
+          </div>
+          <div class="finance-rule-card">
+            <span>{{ 'FINANCE_MODULE.RULES.ANALYSIS_LIMIT' | translate }}</span>
+            <strong>{{ referenceConfig.additionalAnalysisLimitPerFactor }}</strong>
+          </div>
+          <div class="finance-rule-card">
+            <span>{{ 'FINANCE_MODULE.RULES.OFFER_WINDOW' | translate }}</span>
+            <strong>{{ referenceConfig.offerValidityMinDays }}-{{ referenceConfig.offerValidityMaxDays }}</strong>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-template #referenceConfigState>
+        <p class="finance-panel__text finance-panel__text--muted">
+          {{ 'FINANCE_MODULE.REFERENCE_LOADING' | translate }}
+        </p>
+      </ng-template>
+
+      <p class="finance-panel__error" *ngIf="referenceConfigError$ | async">
+        {{ 'FINANCE_MODULE.REFERENCE_ERROR' | translate }}
+      </p>
+    </section>
+
+    <section class="finance-panel" *ngIf="isAdminZone()">
+      <div class="finance-panel__header">
+        <span class="finance-panel__label">{{ 'FINANCE_MODULE.SETTINGS_TITLE' | translate }}</span>
+      </div>
+
+      <ng-container *ngIf="systemSettings$ | async as settings">
+        <div class="finance-settings" *ngIf="settings.length; else settingsEmpty">
+          <div class="finance-settings__row" *ngFor="let setting of settings">
+            <div>
+              <strong>{{ setting.key }}</strong>
+              <p>{{ setting.description }}</p>
+            </div>
+            <span class="finance-settings__value">{{ setting.value }}</span>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-template #settingsEmpty>
+        <p class="finance-panel__text finance-panel__text--muted">
+          {{ 'FINANCE_MODULE.SETTINGS_EMPTY' | translate }}
+        </p>
+      </ng-template>
+
+      <p class="finance-panel__error" *ngIf="systemSettingsError$ | async">
+        {{ 'FINANCE_MODULE.SETTINGS_ERROR' | translate }}
+      </p>
+    </section>
+  </div>
+</div>

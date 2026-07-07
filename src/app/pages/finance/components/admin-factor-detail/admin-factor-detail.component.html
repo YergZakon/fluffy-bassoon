@@ -1,0 +1,165 @@
+<div class="admin-factor-detail">
+  <div class="admin-factor-detail__hero">
+    <div>
+      <span class="admin-factor-detail__eyebrow">{{ 'ADMIN_FACTOR_DETAIL.EYEBROW' | translate }}</span>
+      <h2>{{ 'ADMIN_FACTOR_DETAIL.TITLE' | translate }}</h2>
+      <p>{{ 'ADMIN_FACTOR_DETAIL.DESCRIPTION' | translate }}</p>
+    </div>
+
+    <div class="admin-factor-detail__hero-actions">
+      <a routerLink="/admin/factors" class="admin-factor-detail__hero-link">
+        {{ 'ADMIN_FACTOR_DETAIL.BACK_TO_LIST' | translate }}
+      </a>
+    </div>
+  </div>
+
+  <div class="admin-factor-detail__state" *ngIf="isLoading">
+    <h3>{{ 'ADMIN_FACTOR_DETAIL.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_FACTOR_DETAIL.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-factor-detail__state admin-factor-detail__state--danger" *ngIf="!isLoading && accessDenied">
+    <h3>{{ 'ADMIN_FACTOR_DETAIL.ACCESS_DENIED_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_FACTOR_DETAIL.ACCESS_DENIED_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-factor-detail__state admin-factor-detail__state--danger" *ngIf="!isLoading && !accessDenied && hasError">
+    <h3>{{ 'ADMIN_FACTOR_DETAIL.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_FACTOR_DETAIL.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !accessDenied && !hasError && factor">
+    <div class="admin-factor-detail__summary">
+      <div>
+        <span class="admin-factor-detail__status-label">{{ 'ADMIN_FACTOR_DETAIL.STATUS' | translate }}</span>
+        <strong>{{ getStatusKey(factor.status) | translate }}</strong>
+      </div>
+      <div class="admin-factor-detail__summary-meta">
+        <span *ngIf="factor.submittedAt">
+          {{ 'ADMIN_FACTOR_DETAIL.SUBMITTED_AT' | translate }}: {{ factor.submittedAt | date:'dd.MM.yyyy HH:mm' }}
+        </span>
+        <span *ngIf="factor.verifiedAt">
+          {{ 'ADMIN_FACTOR_DETAIL.VERIFIED_AT' | translate }}: {{ factor.verifiedAt | date:'dd.MM.yyyy HH:mm' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="admin-factor-detail__notice admin-factor-detail__notice--success" *ngIf="actionSuccessKey">
+      {{ actionSuccessKey | translate }}
+    </div>
+    <div class="admin-factor-detail__notice admin-factor-detail__notice--danger" *ngIf="actionErrorCode">
+      {{ getErrorTranslationKey(actionErrorCode, 'ADMIN_FACTOR_DETAIL.ACTION_ERROR') | translate }}
+    </div>
+
+    <div class="admin-factor-detail__layout">
+      <div class="admin-factor-detail__panel">
+        <h3>{{ factor.companyName || ('ADMIN_FACTOR_DETAIL.UNTITLED' | translate) }}</h3>
+        <div class="admin-factor-detail__properties">
+          <div>
+            <span>{{ 'ADMIN_FACTOR_DETAIL.FIELDS.BIN' | translate }}</span>
+            <strong>{{ factor.bin || '-' }}</strong>
+          </div>
+          <div>
+            <span>{{ 'ADMIN_FACTOR_DETAIL.FIELDS.COMPANY_EMAIL' | translate }}</span>
+            <strong>{{ factor.companyEmail || '-' }}</strong>
+          </div>
+          <div>
+            <span>{{ 'ADMIN_FACTOR_DETAIL.FIELDS.LEGAL_ADDRESS' | translate }}</span>
+            <strong>{{ factor.legalAddress || '-' }}</strong>
+          </div>
+          <div>
+            <span>{{ 'ADMIN_FACTOR_DETAIL.FIELDS.WEBSITE' | translate }}</span>
+            <strong>{{ factor.website || '-' }}</strong>
+          </div>
+          <div>
+            <span>{{ 'ADMIN_FACTOR_DETAIL.FIELDS.CONTACT_PERSON' | translate }}</span>
+            <strong>{{ factor.contactPersonName || '-' }}</strong>
+          </div>
+          <div>
+            <span>{{ 'ADMIN_FACTOR_DETAIL.FIELDS.CONTACT_PHONE' | translate }}</span>
+            <strong>{{ factor.contactPersonPhone || '-' }}</strong>
+          </div>
+          <div>
+            <span>{{ 'ADMIN_FACTOR_DETAIL.FIELDS.AUTH_USER_ID' | translate }}</span>
+            <strong>{{ factor.authUserId }}</strong>
+          </div>
+        </div>
+
+        <div class="admin-factor-detail__comment" *ngIf="factor.adminComment">
+          <span>{{ 'ADMIN_FACTOR_DETAIL.CURRENT_ADMIN_COMMENT' | translate }}</span>
+          <p>{{ factor.adminComment }}</p>
+        </div>
+      </div>
+
+      <div class="admin-factor-detail__panel">
+        <h3>{{ 'ADMIN_FACTOR_DETAIL.DECISION_TITLE' | translate }}</h3>
+        <p>{{ 'ADMIN_FACTOR_DETAIL.DECISION_HINT' | translate }}</p>
+
+        <label class="admin-factor-detail__field">
+          <span>{{ 'ADMIN_FACTOR_DETAIL.ADMIN_COMMENT' | translate }}</span>
+          <textarea rows="5" [(ngModel)]="decisionComment" name="decisionComment"></textarea>
+        </label>
+
+        <div class="admin-factor-detail__actions">
+          <button
+            type="button"
+            class="admin-factor-detail__primary-button"
+            [disabled]="!factor.canApprove || actionInProgress !== null"
+            (click)="runDecision('approve')">
+            {{ actionInProgress === 'approve' ? ('ADMIN_FACTOR_DETAIL.ACTIONS.APPROVE_LOADING' | translate) : ('ADMIN_FACTOR_DETAIL.ACTIONS.APPROVE' | translate) }}
+          </button>
+          <button
+            type="button"
+            class="admin-factor-detail__ghost-button"
+            [disabled]="!factor.canRequestRevision || actionInProgress !== null"
+            (click)="runDecision('requestRevision')">
+            {{ actionInProgress === 'requestRevision' ? ('ADMIN_FACTOR_DETAIL.ACTIONS.REQUEST_REVISION_LOADING' | translate) : ('ADMIN_FACTOR_DETAIL.ACTIONS.REQUEST_REVISION' | translate) }}
+          </button>
+          <button
+            type="button"
+            class="admin-factor-detail__ghost-button admin-factor-detail__ghost-button--danger"
+            [disabled]="!factor.canReject || actionInProgress !== null"
+            (click)="runDecision('reject')">
+            {{ actionInProgress === 'reject' ? ('ADMIN_FACTOR_DETAIL.ACTIONS.REJECT_LOADING' | translate) : ('ADMIN_FACTOR_DETAIL.ACTIONS.REJECT' | translate) }}
+          </button>
+          <button
+            type="button"
+            class="admin-factor-detail__ghost-button admin-factor-detail__ghost-button--danger"
+            [disabled]="!factor.canBlock || actionInProgress !== null"
+            (click)="runDecision('block')">
+            {{ actionInProgress === 'block' ? ('ADMIN_FACTOR_DETAIL.ACTIONS.BLOCK_LOADING' | translate) : ('ADMIN_FACTOR_DETAIL.ACTIONS.BLOCK' | translate) }}
+          </button>
+          <button
+            *ngIf="factor.canUnblock"
+            type="button"
+            class="admin-factor-detail__primary-button"
+            [disabled]="actionInProgress !== null"
+            (click)="runDecision('unblock')">
+            {{ actionInProgress === 'unblock' ? ('ADMIN_FACTOR_DETAIL.ACTIONS.UNBLOCK_LOADING' | translate) : ('ADMIN_FACTOR_DETAIL.ACTIONS.UNBLOCK' | translate) }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-factor-detail__panel">
+      <h3>{{ 'ADMIN_FACTOR_DETAIL.DOCUMENTS_TITLE' | translate }}</h3>
+      <p>{{ 'ADMIN_FACTOR_DETAIL.DOCUMENTS_HINT' | translate }}</p>
+
+      <div class="admin-factor-detail__state" *ngIf="!factor.documents?.length">
+        <p>{{ 'ADMIN_FACTOR_DETAIL.DOCUMENTS_EMPTY' | translate }}</p>
+      </div>
+
+      <div class="admin-factor-detail__documents" *ngIf="factor.documents?.length">
+        <div class="admin-factor-detail__document" *ngFor="let document of factor.documents">
+          <div>
+            <strong>{{ document.originalFileName }}</strong>
+            <span>{{ document.documentCategory }}</span>
+          </div>
+          <button type="button" class="admin-factor-detail__ghost-button" (click)="downloadDocument(document)">
+            {{ 'ADMIN_FACTOR_DETAIL.DOWNLOAD_DOCUMENT' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

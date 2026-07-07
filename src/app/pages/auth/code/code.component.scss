@@ -1,0 +1,15 @@
+
+.code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  .input-block {
+    width: calc(25% - 16px);
+  }
+
+  .input-block__input {
+    text-align: center;
+  }
+}
+

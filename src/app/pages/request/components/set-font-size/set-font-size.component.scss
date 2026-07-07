@@ -1,0 +1,39 @@
+@import "../../../../../assets/styles/colors";
+
+  .set-font-size {
+    width: 100vw;
+    max-width: 340px;
+
+    &__body {
+      border-radius: 8px;
+      padding: 16px;
+      border: 1px solid $border-input;
+      margin-bottom: 16px;
+    }
+
+    &__body-item {
+      margin-bottom: 16px;
+      color: $middle-text;
+      cursor: pointer;
+      .type {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        &__name {
+          font-size: 16px;
+          font-weight: 700;
+          margin-bottom: 4px;
+        }
+        &__icon {
+          display: none;
+        }
+      }
+
+      &.active {
+        color: $dark-text;
+        .type__icon {
+          display: block;
+        }
+      }
+    }
+  }

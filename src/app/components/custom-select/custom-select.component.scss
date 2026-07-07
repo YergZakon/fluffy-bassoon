@@ -1,0 +1,119 @@
+@import 'src/assets/styles/colors';
+
+.custom-select {
+  position: relative;
+
+  &.active {
+    .custom-select__list {
+      border: 1px solid rgba(0, 0, 0, 0.10);
+    }
+  }
+
+  .input-block {
+    &__input {
+      border-radius: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.10);
+      cursor: pointer;
+      transition: 0s;
+
+      &::placeholder {
+        opacity: .7;
+        transition: .3s all;
+        font-weight: 600;
+      }
+
+      &:hover {
+        &::placeholder {
+          opacity: 1;
+        }
+      }
+
+      &.disabled {
+        background-color: $select-bg;
+      }
+    }
+
+    &__icon {
+      width: 18px;
+      height: 18px;
+      display: block;
+      position: absolute;
+      top: 50%;
+      right: 24px;
+      transform: translateY(-50%);
+      transition: .3s all;
+    }
+  }
+
+  &__list {
+    width: 100%;
+    max-height: 0;
+    overflow: hidden;
+    background-color: $light-color;
+    border-radius: 0 0 12px 12px;
+    position: absolute;
+    z-index: 100;
+    &:after {
+      content: '';
+      width: calc(100% - 16px);
+      height: 1px;
+      display: block;
+      background-color: $border-input;
+      position: absolute;
+      top: 0;
+      left: 8px;
+    }
+  }
+
+  &__list-item {
+    padding: 8px 16px;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: $light-dart-color;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: .3s all;
+
+    &:hover {
+      color: $dark-text;
+    }
+
+    &.active {
+      &:after {
+        display: block;
+      }
+    }
+
+    &:after {
+      content: '';
+      width: 16px;
+      height: 16px;
+      display: none;
+      background-image: url("../../../assets/img/check-grey.svg");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: contain;
+    }
+  }
+
+  &.active {
+    .input-block__input {
+      border-radius: 12px 12px 0 0;
+
+      &::placeholder {
+        opacity: 1;
+      }
+    }
+
+    .input-block__icon {
+      transform: rotateZ(180deg) translateY(50%);
+    }
+
+    .custom-select__list {
+      padding: 8px;
+      max-height: 500px;
+    }
+  }
+}

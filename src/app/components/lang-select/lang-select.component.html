@@ -1,0 +1,24 @@
+<div class="lang-select">
+  <i
+    (click)="openSelect($event)"
+    class="lang-select__icon pi pi-language"></i>
+  <p
+    (click)="openSelect($event)"
+    class="lang-select__current-lang">{{ currentLang }}
+  </p>
+  <ul
+    #selectList
+    [class.active]="isOpenSelect"
+    class="lang-select__list">
+    <li
+      (click)="selectLang('kk')"
+      class="lang-select__list-item">
+      Қазақша
+    </li>
+    <li
+      (click)="selectLang('ru')"
+      class="lang-select__list-item">
+      Русский
+    </li>
+  </ul>
+</div>

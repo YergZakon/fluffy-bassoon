@@ -1,0 +1,36 @@
+
+.request-item {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(28, 28, 28, 0.10);
+  padding: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  &.active {
+    background-color: #DFEDF0;
+  }
+
+  &__headline {
+    max-width: 100%;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__tag {
+    max-width: 100%;
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 50px;
+    background: rgba(169, 38, 212, 0.15);
+    color: #A926D4;
+    font-size: 12px;
+    font-weight: 500;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}

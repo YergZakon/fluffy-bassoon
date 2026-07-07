@@ -1,0 +1,18 @@
+<div
+  [class.active]="item?.id?.toString() === routeId"
+  (click)="selectRequest()"
+  routerLink="/request/{{item?.id}}"
+  class="request-item">
+  <h4
+    class="request-item__headline">
+    {{item?.title}}
+  </h4>
+  <div
+    *ngIf="item?.type"
+    [style]="{'background-color': item?.colorSchema?.backgroundColor, 'color': item?.colorSchema?.textColor}"
+    (mouseenter)="tooltipService.onHover($event, item?.type ?? '')"
+    (mouseleave)="tooltipService.hideTooltip()"
+    class="request-item__tag">
+    {{item?.type}}
+  </div>
+</div>

@@ -1,0 +1,22 @@
+@import "../../../../../assets/styles/colors";
+
+.generate-doc {
+  width: 100%;
+  max-width: 680px;
+  font-size: 14px;
+  font-weight: 600;
+  color: $accent-color;
+
+  &__download,
+  &__dialog {
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    background-color: $light-accent;
+  }
+
+  &__download-text,
+  &__dialog-text {
+    margin-bottom: 16px;
+  }
+}

@@ -1,0 +1,130 @@
+@import "../../../assets/styles/colors";
+
+.profile {
+  width: calc(100vw - 80px);
+  max-width: 960px;
+  max-height: calc(100vh - 80px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  &__user-data {
+    display: flex;
+    align-items: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid $border-input;
+
+    .btn {
+      width: 48px;
+      margin-left: auto;
+
+      img {
+        margin-right: 0;
+      }
+    }
+  }
+
+  &__user-data-left {
+    margin-right: 16px;
+    @media screen and (max-width: 580px) {
+      display: none;
+    }
+  }
+
+  &__user-data-right {
+    .name {
+      font-size: 18px;
+      font-weight: 700;
+      color: $dark-text;
+      margin-bottom: 4px;
+    }
+
+    .mail {
+      font-size: 14px;
+      font-weight: 500;
+      color: $middle-text;
+    }
+  }
+
+  &__form {
+    height: 100%;
+    overflow: hidden;
+    overflow-y: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    padding: 16px 0;
+    @media screen and (max-width: 768px) {
+      justify-content: center;
+      justify-items: center;
+      padding: 8px 0 0 0;
+    }
+
+    .headline {
+      font-size: 18px;
+      font-weight: 700;
+      color: $dark-text;
+      margin-bottom: 4px;
+      @media screen and (max-width: 580px) {
+        font-size: 16px;
+      }
+      @media screen and (max-width: 425px) {
+        font-size: 14px;
+      }
+    }
+
+    .description {
+      font-size: 14px;
+      font-weight: 500;
+      color: $middle-text;
+      margin-bottom: 12px;
+      @media screen and (max-width: 580px) {
+        font-size: 12px;
+      }
+    }
+
+    .input {
+      position: relative;
+
+      &.icon {
+        .input-block__input {
+          padding-right: 40px;
+        }
+
+        &:after {
+          content: '';
+          width: 20px;
+          height: 20px;
+          display: block;
+          background-image: url("../../../assets/img/edit-grey.svg");
+          background-size: cover;
+          position: absolute;
+          top: 50%;
+          right: 16px;
+          transform: translateY(-50%);
+        }
+      }
+    }
+  }
+
+  &__form-line {
+    width: 100%;
+    max-width: calc(50% - 8px);
+    margin-bottom: 32px;
+    @media screen and (max-width: 960px) {
+      max-width: 100%;
+    }
+  }
+
+  &__btn-block {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0 16px;
+    @media screen and (max-width: 580px) {
+      flex-direction: column
+    }
+  }
+}

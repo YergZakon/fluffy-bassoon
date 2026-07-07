@@ -1,0 +1,176 @@
+<div class="factor-match-detail">
+  <div class="factor-match-detail__hero" *ngIf="!isLoading && match">
+    <div>
+      <span class="factor-match-detail__eyebrow">{{ 'FACTOR_MATCH_DETAIL.EYEBROW' | translate }}</span>
+      <h2 class="factor-match-detail__title">{{ match.applicationTitle || ('FACTOR_MATCH_DETAIL.UNTITLED' | translate) }}</h2>
+      <p class="factor-match-detail__description">{{ 'FACTOR_MATCH_DETAIL.DESCRIPTION' | translate }}</p>
+    </div>
+
+    <div class="factor-match-detail__hero-side">
+      <div class="factor-match-detail__metric">
+        <span>{{ 'FACTOR_MATCH_DETAIL.MATCH_STATUS' | translate }}</span>
+        <strong>{{ getMatchStatusKey() | translate }}</strong>
+      </div>
+
+      <div class="factor-match-detail__metric" *ngIf="match.applicationStatus">
+        <span>{{ 'FACTOR_MATCH_DETAIL.APPLICATION_STATUS' | translate }}</span>
+        <strong>{{ getApplicationStatusKey() | translate }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="factor-match-detail__state" *ngIf="isLoading">
+    <h3>{{ 'FACTOR_MATCH_DETAIL.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_MATCH_DETAIL.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="factor-match-detail__state factor-match-detail__state--danger" *ngIf="accessDenied">
+    <h3>{{ 'FACTOR_MATCH_DETAIL.ACCESS_DENIED_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_MATCH_DETAIL.ACCESS_DENIED_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="factor-match-detail__state factor-match-detail__state--danger" *ngIf="!isLoading && hasError">
+    <h3>{{ 'FACTOR_MATCH_DETAIL.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_MATCH_DETAIL.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="factor-match-detail__layout" *ngIf="!isLoading && !hasError && !accessDenied && match">
+    <section class="factor-match-detail__card">
+      <div class="factor-match-detail__section-header">
+        <h3>{{ 'FACTOR_MATCH_DETAIL.MAIN_TITLE' | translate }}</h3>
+        <p>{{ 'FACTOR_MATCH_DETAIL.MAIN_HINT' | translate }}</p>
+      </div>
+
+      <div class="factor-match-detail__stats">
+        <div class="factor-match-detail__stat">
+          <span>{{ 'FACTOR_MATCH_DETAIL.OFFER_STATUS' | translate }}</span>
+          <strong>{{ getOfferStatusKey() | translate }}</strong>
+        </div>
+        <div class="factor-match-detail__stat">
+          <span>{{ 'FACTOR_MATCH_DETAIL.OFFERED_AMOUNT' | translate }}</span>
+          <strong>{{ match.offeredAmount | number:'1.0-2' }}</strong>
+        </div>
+        <div class="factor-match-detail__stat">
+          <span>{{ 'FACTOR_MATCH_DETAIL.COMMISSION_PERCENT' | translate }}</span>
+          <strong>{{ match.commissionPercent }}%</strong>
+        </div>
+        <div class="factor-match-detail__stat" *ngIf="match.matchedAt">
+          <span>{{ 'FACTOR_MATCH_DETAIL.MATCHED_AT' | translate }}</span>
+          <strong>{{ match.matchedAt | date:'dd.MM.yyyy HH:mm' }}</strong>
+        </div>
+      </div>
+
+      <div class="factor-match-detail__section-header">
+        <h3>{{ 'FACTOR_MATCH_DETAIL.CONDITIONS_TITLE' | translate }}</h3>
+      </div>
+      <p class="factor-match-detail__conditions">
+        {{ match.conditionsText || ('FACTOR_MATCH_DETAIL.NO_CONDITIONS' | translate) }}
+      </p>
+
+      <div class="factor-match-detail__actions">
+        <button
+          type="button"
+          class="factor-match-detail__primary-button"
+          *ngIf="match.canMarkCompleted"
+          (click)="openAction('complete')">
+          {{ 'FACTOR_MATCH_DETAIL.COMPLETE_ACTION' | translate }}
+        </button>
+
+        <button
+          type="button"
+          class="factor-match-detail__danger-button"
+          *ngIf="match.canMarkBroken"
+          (click)="openAction('broken')">
+          {{ 'FACTOR_MATCH_DETAIL.BROKEN_ACTION' | translate }}
+        </button>
+
+        <a *ngIf="match.offerId" [routerLink]="['/factor/offers', match.offerId]" class="factor-match-detail__secondary-link">
+          {{ 'FACTOR_MATCH_DETAIL.OPEN_OFFER' | translate }}
+        </a>
+      </div>
+
+      <div class="factor-match-detail__confirm" *ngIf="pendingAction">
+        <h4>{{ getActionPanelTitleKey() | translate }}</h4>
+        <p>{{ getActionPanelDescriptionKey() | translate }}</p>
+
+        <label class="factor-match-detail__checkbox">
+          <input
+            type="checkbox"
+            [checked]="actionConfirmed"
+            (change)="toggleActionConfirmation($event)">
+          <span>{{ getActionCheckboxKey() | translate }}</span>
+        </label>
+
+        <p class="factor-match-detail__error-text" *ngIf="actionErrorCode">
+          {{ getActionErrorKey() | translate }}
+        </p>
+
+        <div class="factor-match-detail__confirm-actions">
+          <button
+            type="button"
+            class="factor-match-detail__primary-button"
+            [disabled]="!actionConfirmed || isSubmittingAction"
+            (click)="submitAction()">
+            {{ (isSubmittingAction ? getActionSubmittingKey() : getActionSubmitKey()) | translate }}
+          </button>
+
+          <button
+            type="button"
+            class="factor-match-detail__ghost-button"
+            [disabled]="isSubmittingAction"
+            (click)="cancelAction()">
+            {{ 'FACTOR_MATCH_DETAIL.CANCEL_ACTION' | translate }}
+          </button>
+        </div>
+      </div>
+
+      <p class="factor-match-detail__success" *ngIf="actionSuccessKey">
+        {{ actionSuccessKey | translate }}
+      </p>
+    </section>
+
+    <aside class="factor-match-detail__sidebar">
+      <section class="factor-match-detail__card">
+        <span class="factor-match-detail__card-eyebrow">{{ 'FACTOR_MATCH_DETAIL.APPLICANT_TITLE' | translate }}</span>
+        <p class="factor-match-detail__card-text">{{ 'FACTOR_MATCH_DETAIL.APPLICANT_HINT' | translate }}</p>
+
+        <div class="factor-match-detail__contact-grid" *ngIf="hasApplicantContacts(); else noApplicantContacts">
+          <div class="factor-match-detail__contact" *ngIf="match.applicantFullName">
+            <span>{{ 'FACTOR_MATCH_DETAIL.APPLICANT_FULL_NAME' | translate }}</span>
+            <strong>{{ match.applicantFullName }}</strong>
+          </div>
+          <div class="factor-match-detail__contact" *ngIf="match.applicantEmail">
+            <span>{{ 'FACTOR_MATCH_DETAIL.APPLICANT_EMAIL' | translate }}</span>
+            <strong>{{ match.applicantEmail }}</strong>
+          </div>
+          <div class="factor-match-detail__contact" *ngIf="match.applicantPhone">
+            <span>{{ 'FACTOR_MATCH_DETAIL.APPLICANT_PHONE' | translate }}</span>
+            <strong>{{ match.applicantPhone }}</strong>
+          </div>
+        </div>
+
+        <ng-template #noApplicantContacts>
+          <p class="factor-match-detail__card-text">{{ 'FACTOR_MATCH_DETAIL.APPLICANT_EMPTY' | translate }}</p>
+        </ng-template>
+
+        <p class="factor-match-detail__card-text" *ngIf="match.contactSharedAt">
+          {{ 'FACTOR_MATCH_DETAIL.CONTACT_SHARED_AT' | translate }}: {{ match.contactSharedAt | date:'dd.MM.yyyy HH:mm' }}
+        </p>
+      </section>
+
+      <section class="factor-match-detail__card">
+        <span class="factor-match-detail__card-eyebrow">{{ 'FACTOR_MATCH_DETAIL.TIMELINE_TITLE' | translate }}</span>
+        <ul class="factor-match-detail__timeline" *ngIf="match.timeline?.length; else noTimeline">
+          <li class="factor-match-detail__timeline-item" *ngFor="let item of match.timeline">
+            <strong>{{ getTimelineKey(item.code) | translate }}</strong>
+            <span *ngIf="item.occurredAt">{{ item.occurredAt | date:'dd.MM.yyyy HH:mm' }}</span>
+          </li>
+        </ul>
+
+        <ng-template #noTimeline>
+          <p class="factor-match-detail__card-text">{{ 'FACTOR_MATCH_DETAIL.TIMELINE_EMPTY' | translate }}</p>
+        </ng-template>
+      </section>
+    </aside>
+  </div>
+</div>

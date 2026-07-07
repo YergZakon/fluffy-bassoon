@@ -1,0 +1,83 @@
+<div
+  *ngIf="userData"
+  class="profile">
+  <h2 class="modal-title">{{'PROFILE.PERSONAL_DATA' | translate}}</h2>
+  <div class="profile__user-data">
+    <div class="profile__user-data-left">
+      <img src="assets/img/avatar.svg" alt="Avatar">
+    </div>
+    <div class="profile__user-data-right">
+      <p class="name">{{userData.lastName}} {{userData.firstName}} {{userData.middleName}}</p>
+      <p class="mail">{{userData.email}}</p>
+    </div>
+    <button
+      (click)="logout()"
+      class="btn btn-accent btn-icon">
+      <img src="assets/img/logout.svg" alt="Logout">
+    </button>
+  </div>
+  <form
+    [formGroup]="form"
+    class="profile__form">
+    <div class="profile__form-line">
+      <div class="headline">{{'PROFILE.EMAIL' | translate}}</div>
+      <div class="description">{{'PROFILE.INFO_SEND' | translate}}</div>
+      <div class="input">
+        <input
+          formControlName="email"
+          placeholder="username@email.com"
+          type="email"
+          class="input-block__input">
+      </div>
+    </div>
+
+    <div class="profile__form-line">
+      <div class="headline">{{'PROFILE.FULL_NAME' | translate}}</div>
+      <div class="description">{{'PROFILE.FULL_NAME_DESCRIPTION' | translate}}</div>
+      <div class="input icon">
+        <input
+          formControlName="fullName"
+          placeholder="Иванов Иван Иванович"
+          type="text"
+          class="input-block__input">
+      </div>
+    </div>
+
+    <div class="profile__form-line">
+      <div class="headline">{{'PROFILE.LEGAL_LITERACY' | translate}}</div>
+      <div class="description">{{'PROFILE.PERSONALIZE_ANSWERS' | translate}}</div>
+      <div class="input">
+        <app-custom-select
+          formControlName="userCategory"
+          [list]="userList">
+        </app-custom-select>
+      </div>
+    </div>
+    <div class="profile__form-line">
+      <div class="headline">{{'SUPPORT_MENU.PHONE' | translate}}</div>
+      <div class="description">{{'PROFILE.INFO_SEND' | translate}}</div>
+      <div class="input icon">
+        <input
+          formControlName="phone"
+          placeholder="+7 (700) 000-00-00"
+          type="text"
+          mask="(000) 000-00-00"
+          prefix="+7 "
+          class="input-block__input">
+      </div>
+    </div>
+  </form>
+  <div class="profile__btn-block">
+    <button
+      (click)="openSetNewPassword()"
+      class="btn btn-link">
+      {{'PROFILE.CHANGE_PASSWORD_BTN' | translate}}
+    </button>
+    <button
+      [disabled]="form.invalid"
+      (click)="saveUserData()"
+      class="btn btn-accent">
+      {{'PROFILE.SAVE' | translate}}
+    </button>
+  </div>
+</div>

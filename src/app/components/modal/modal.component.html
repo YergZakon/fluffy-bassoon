@@ -1,0 +1,18 @@
+<div
+  [class.active]="modalService.isOpenModal$ | async"
+  class="modal-bg">
+</div>
+
+<div
+  [class.active]="modalService.isOpenModal$ | async"
+  class="modal">
+  <button class="modal__close-btn">
+    <img
+      (click)="closeModal()"
+      src="assets/img/close-modal.svg"
+      alt="close">
+  </button>
+  <div class="modal__body">
+    <ng-template #modalContent></ng-template>
+  </div>
+</div>

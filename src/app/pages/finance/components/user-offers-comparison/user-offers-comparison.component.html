@@ -1,0 +1,92 @@
+<div class="user-offers">
+  <div class="user-offers__hero" *ngIf="!isLoading && application">
+    <div>
+      <span class="user-offers__eyebrow">{{ 'USER_OFFERS_LIST.EYEBROW' | translate }}</span>
+      <h2 class="user-offers__title">{{ application.title || ('USER_OFFERS_LIST.UNTITLED' | translate) }}</h2>
+      <p class="user-offers__description">{{ 'USER_OFFERS_LIST.DESCRIPTION' | translate }}</p>
+    </div>
+
+    <div class="user-offers__hero-side">
+      <div class="user-offers__metric">
+        <span>{{ 'USER_OFFERS_LIST.APPLICATION_STATUS' | translate }}</span>
+        <strong>{{ getApplicationStatusKey() | translate }}</strong>
+      </div>
+
+      <div class="user-offers__metric" *ngIf="application.winProbability !== undefined && application.winProbability !== null">
+        <span>{{ 'USER_OFFERS_LIST.WIN_PROBABILITY' | translate }}</span>
+        <strong>{{ application.winProbability }}%</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="user-offers__state" *ngIf="isLoading">
+    <h3>{{ 'USER_OFFERS_LIST.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'USER_OFFERS_LIST.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="user-offers__state user-offers__state--danger" *ngIf="accessDenied">
+    <h3>{{ 'USER_OFFERS_LIST.ACCESS_DENIED_TITLE' | translate }}</h3>
+    <p>{{ 'USER_OFFERS_LIST.ACCESS_DENIED_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="user-offers__state user-offers__state--danger" *ngIf="!isLoading && hasError">
+    <h3>{{ 'USER_OFFERS_LIST.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'USER_OFFERS_LIST.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="user-offers__state" *ngIf="!isLoading && !hasError && !accessDenied && !offers.length">
+    <h3>{{ 'USER_OFFERS_LIST.EMPTY_TITLE' | translate }}</h3>
+    <p>{{ 'USER_OFFERS_LIST.EMPTY_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="user-offers__grid" *ngIf="!isLoading && !hasError && !accessDenied && offers.length">
+    <a
+      class="user-offers__card"
+      *ngFor="let offer of offers"
+      [routerLink]="['/funding/offers', offer.id]"
+      [class.user-offers__card--accepted]="offer.status === 'ACCEPTED'">
+      <div class="user-offers__card-head">
+        <span>{{ offer.label || ('USER_OFFERS_LIST.OFFER_LABEL_FALLBACK' | translate) }}</span>
+        <strong>{{ getOfferStatusKey(offer.status) | translate }}</strong>
+      </div>
+
+      <div class="user-offers__stats">
+        <div class="user-offers__stat">
+          <span>{{ 'USER_OFFERS_LIST.OFFERED_AMOUNT' | translate }}</span>
+          <strong>{{ offer.offeredAmount | number:'1.0-2' }}</strong>
+        </div>
+        <div class="user-offers__stat">
+          <span>{{ 'USER_OFFERS_LIST.COMMISSION_PERCENT' | translate }}</span>
+          <strong>{{ offer.commissionPercent }}%</strong>
+        </div>
+        <div class="user-offers__stat" *ngIf="offer.validUntil">
+          <span>{{ 'USER_OFFERS_LIST.VALID_UNTIL' | translate }}</span>
+          <strong>{{ offer.validUntil | date:'dd.MM.yyyy HH:mm' }}</strong>
+        </div>
+        <div class="user-offers__stat">
+          <span>{{ 'USER_OFFERS_LIST.CONTRACT_STATUS' | translate }}</span>
+          <strong>
+            {{
+              offer.contractOriginalFileName
+                ? ('USER_OFFERS_LIST.CONTRACT_ATTACHED' | translate)
+                : ('USER_OFFERS_LIST.CONTRACT_MISSING' | translate)
+            }}
+          </strong>
+        </div>
+      </div>
+
+      <p class="user-offers__conditions">
+        {{ getConditionsPreview(offer.conditionsText) || ('USER_OFFERS_LIST.NO_CONDITIONS' | translate) }}
+      </p>
+    </a>
+  </div>
+
+  <div class="user-offers__actions" *ngIf="!isLoading && application">
+    <a [routerLink]="['/funding/applications', application.id]" class="user-offers__secondary-link">
+      {{ 'USER_OFFERS_LIST.BACK_TO_APPLICATION' | translate }}
+    </a>
+    <a routerLink="/funding/applications" class="user-offers__secondary-link">
+      {{ 'USER_OFFERS_LIST.OPEN_APPLICATIONS' | translate }}
+    </a>
+  </div>
+</div>

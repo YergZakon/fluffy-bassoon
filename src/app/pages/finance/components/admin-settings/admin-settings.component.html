@@ -1,0 +1,108 @@
+<div class="admin-settings">
+  <div class="admin-settings__hero">
+    <div>
+      <span class="admin-settings__eyebrow">{{ 'ADMIN_SETTINGS.EYEBROW' | translate }}</span>
+      <h2>{{ 'ADMIN_SETTINGS.TITLE' | translate }}</h2>
+      <p>{{ 'ADMIN_SETTINGS.DESCRIPTION' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="admin-settings__state" *ngIf="isLoading">
+    <h3>{{ 'ADMIN_SETTINGS.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_SETTINGS.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-settings__state admin-settings__state--danger" *ngIf="!isLoading && accessDenied">
+    <h3>{{ 'ADMIN_SETTINGS.ACCESS_DENIED_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_SETTINGS.ACCESS_DENIED_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-settings__state admin-settings__state--danger" *ngIf="!isLoading && !accessDenied && hasError">
+    <h3>{{ 'ADMIN_SETTINGS.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_SETTINGS.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !accessDenied && !hasError">
+    <div class="admin-settings__notice admin-settings__notice--success" *ngIf="successKey">
+      {{ successKey | translate }}
+    </div>
+
+    <div class="admin-settings__state" *ngIf="!settings.length">
+      <h3>{{ 'ADMIN_SETTINGS.EMPTY_TITLE' | translate }}</h3>
+      <p>{{ 'ADMIN_SETTINGS.EMPTY_DESCRIPTION' | translate }}</p>
+    </div>
+
+    <div class="admin-settings__list" *ngIf="settings.length">
+      <div class="admin-settings__card" *ngFor="let setting of settings">
+        <div class="admin-settings__card-head">
+          <div>
+            <strong>{{ setting.key }}</strong>
+            <p>{{ setting.description || ('ADMIN_SETTINGS.NO_DESCRIPTION' | translate) }}</p>
+          </div>
+          <div class="admin-settings__badges">
+            <span class="admin-settings__badge">{{ getValueTypeKey(setting.valueType) | translate }}</span>
+            <span class="admin-settings__badge admin-settings__badge--muted" *ngIf="!setting.editable">
+              {{ 'ADMIN_SETTINGS.READ_ONLY' | translate }}
+            </span>
+          </div>
+        </div>
+
+        <div class="admin-settings__meta">
+          <span>{{ 'ADMIN_SETTINGS.UPDATED_BY' | translate }}: {{ setting.updatedBy || '-' }}</span>
+          <span>{{ 'ADMIN_SETTINGS.UPDATED_AT' | translate }}: {{ setting.updatedAt ? (setting.updatedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</span>
+        </div>
+
+        <div class="admin-settings__editor">
+          <label class="admin-settings__field">
+            <span>{{ 'ADMIN_SETTINGS.CURRENT_VALUE' | translate }}</span>
+
+            <select
+              *ngIf="setting.valueType === 'boolean'"
+              [(ngModel)]="drafts[setting.key]"
+              [name]="'setting-' + setting.key"
+              [disabled]="!setting.editable || isSaving(setting.key)">
+              <option value="true">{{ 'ADMIN_SETTINGS.BOOLEAN.TRUE' | translate }}</option>
+              <option value="false">{{ 'ADMIN_SETTINGS.BOOLEAN.FALSE' | translate }}</option>
+            </select>
+
+            <input
+              *ngIf="setting.valueType === 'integer' || setting.valueType === 'decimal'"
+              type="number"
+              [(ngModel)]="drafts[setting.key]"
+              [step]="getInputStep(setting.valueType)"
+              [name]="'setting-' + setting.key"
+              [disabled]="!setting.editable || isSaving(setting.key)">
+
+            <input
+              *ngIf="setting.valueType === 'string'"
+              type="text"
+              [(ngModel)]="drafts[setting.key]"
+              [name]="'setting-' + setting.key"
+              [disabled]="!setting.editable || isSaving(setting.key)">
+          </label>
+
+          <div class="admin-settings__actions" *ngIf="setting.editable">
+            <button
+              type="button"
+              class="admin-settings__primary-button"
+              [disabled]="!canSave(setting)"
+              (click)="saveSetting(setting)">
+              {{ isSaving(setting.key) ? ('ADMIN_SETTINGS.SAVING' | translate) : ('ADMIN_SETTINGS.SAVE' | translate) }}
+            </button>
+            <button
+              type="button"
+              class="admin-settings__ghost-button"
+              [disabled]="!canReset(setting)"
+              (click)="resetSetting(setting)">
+              {{ 'ADMIN_SETTINGS.RESET' | translate }}
+            </button>
+          </div>
+        </div>
+
+        <div class="admin-settings__notice admin-settings__notice--danger" *ngIf="saveErrors[setting.key]">
+          {{ getErrorTranslationKey(saveErrors[setting.key]) | translate }}
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

@@ -1,0 +1,44 @@
+@import "../../../assets/styles/colors";
+
+.file-uploader {
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    &.active {
+      padding: 16px 16px 0 16px;
+    }
+  }
+  &__list-item {
+    width: calc(20% - 6.4px);
+    font-size: 14px;
+    border-radius: 6px;
+    border: 1px solid $border-input;
+    display: flex;
+    align-items: center;
+    padding: 6px 12px;
+    @media screen and (max-width: 768px){
+      width: calc(50% - 4px);
+    }
+    .icon {
+      margin-right: 8px;
+    }
+    .file-name {
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .close-btn {
+      padding: 0;
+      margin-left: 8px;
+      &__icon {
+        width: 16px;
+        height: 16px;
+        display: block;
+
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+<div class="set-font-size">
+  <h2 class="modal-title">{{'FONT_SIZE_CHANGE.FONT_SIZE' | translate}}</h2>
+
+  <div class="set-font-size__body">
+    <div
+      *ngFor="let item of fontSizeList"
+      [class.active]="item.fontSize === currentSize"
+      (click)="selectSize(item.fontSize)"
+      class="set-font-size__body-item">
+      <div class="type">
+        <span
+          class="type__name">
+          {{localizeNameService.getLocalizeName(item.name)}}
+        </span>
+        <img
+          class="type__icon"
+          src="assets/img/check-grey.svg"
+          alt="check">
+      </div>
+      <div
+        [style]="{fontSize: item.fontSize + 'px'}"
+        class="description">
+        {{'FONT_SIZE_CHANGE.SAVE' | translate}}
+      </div>
+    </div>
+  </div>
+
+  <button
+    (click)="saveFontSize()"
+    class="btn btn-accent">
+    {{'FONT_SIZE_CHANGE.SAVE' | translate}}
+  </button>
+</div>

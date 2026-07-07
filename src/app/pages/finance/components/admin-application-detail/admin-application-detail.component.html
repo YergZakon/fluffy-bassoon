@@ -1,0 +1,276 @@
+<div class="admin-application-detail">
+  <div class="admin-application-detail__hero">
+    <div>
+      <span class="admin-application-detail__eyebrow">{{ 'ADMIN_APPLICATION_DETAIL.EYEBROW' | translate }}</span>
+      <h2>{{ 'ADMIN_APPLICATION_DETAIL.TITLE' | translate }}</h2>
+      <p>{{ 'ADMIN_APPLICATION_DETAIL.DESCRIPTION' | translate }}</p>
+    </div>
+
+    <div class="admin-application-detail__hero-actions">
+      <a routerLink="/admin/applications" class="admin-application-detail__hero-link">
+        {{ 'ADMIN_APPLICATION_DETAIL.BACK_TO_LIST' | translate }}
+      </a>
+    </div>
+  </div>
+
+  <div class="admin-application-detail__state" *ngIf="isLoading">
+    <h3>{{ 'ADMIN_APPLICATION_DETAIL.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_APPLICATION_DETAIL.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-application-detail__state admin-application-detail__state--danger" *ngIf="!isLoading && accessDenied">
+    <h3>{{ 'ADMIN_APPLICATION_DETAIL.ACCESS_DENIED_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_APPLICATION_DETAIL.ACCESS_DENIED_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-application-detail__state admin-application-detail__state--danger" *ngIf="!isLoading && !accessDenied && hasError">
+    <h3>{{ 'ADMIN_APPLICATION_DETAIL.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_APPLICATION_DETAIL.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !accessDenied && !hasError && application">
+    <div class="admin-application-detail__summary">
+      <div>
+        <span class="admin-application-detail__status-label">{{ 'ADMIN_APPLICATION_DETAIL.CURRENT_STATUS' | translate }}</span>
+        <strong>{{ getApplicationStatusKey(application.status) | translate }}</strong>
+      </div>
+      <div class="admin-application-detail__summary-meta">
+        <span>{{ 'ADMIN_APPLICATION_DETAIL.FIELDS.APPLICANT_ID' | translate }}: {{ application.applicantUserId }}</span>
+        <span *ngIf="application.createdAt">
+          {{ 'ADMIN_APPLICATION_DETAIL.FIELDS.CREATED_AT' | translate }}: {{ application.createdAt | date:'dd.MM.yyyy HH:mm' }}
+        </span>
+        <span *ngIf="application.updatedAt">
+          {{ 'ADMIN_APPLICATION_DETAIL.FIELDS.UPDATED_AT' | translate }}: {{ application.updatedAt | date:'dd.MM.yyyy HH:mm' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="admin-application-detail__layout">
+      <div class="admin-application-detail__panel">
+        <h3>{{ application.title || ('ADMIN_APPLICATIONS.UNTITLED' | translate) }}</h3>
+        <p>{{ 'ADMIN_APPLICATION_DETAIL.OVERVIEW_HINT' | translate }}</p>
+
+        <div class="admin-application-detail__properties">
+          <div>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.FIELDS.CHAT_ID' | translate }}</span>
+            <strong>{{ application.chatId }}</strong>
+          </div>
+          <div>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.FIELDS.ANALYSIS_SNAPSHOT_ID' | translate }}</span>
+            <strong>{{ application.analysisSnapshotId || '-' }}</strong>
+          </div>
+          <div>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.FIELDS.CLAIM_AMOUNT' | translate }}</span>
+            <strong>{{ application.claimAmount !== undefined ? (application.claimAmount | number:'1.0-2') : '-' }}</strong>
+          </div>
+          <div>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.FIELDS.REQUESTED_AMOUNT' | translate }}</span>
+            <strong>{{ application.requestedAmount !== undefined ? (application.requestedAmount | number:'1.0-2') : '-' }}</strong>
+          </div>
+          <div>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.FIELDS.CASE_STAGE' | translate }}</span>
+            <strong>{{ humanizeCode(application.caseStage) }}</strong>
+          </div>
+          <div>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.FIELDS.REGION_CODE' | translate }}</span>
+            <strong>{{ humanizeCode(application.regionCode) }}</strong>
+          </div>
+          <div>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.FIELDS.COURT_NAME' | translate }}</span>
+            <strong>{{ application.courtName || '-' }}</strong>
+          </div>
+          <div>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.FIELDS.ACCEPTED_OFFER_ID' | translate }}</span>
+            <strong>{{ application.acceptedOfferId || '-' }}</strong>
+          </div>
+          <div>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.FIELDS.PUBLICATION_STARTED_AT' | translate }}</span>
+            <strong>{{ application.publicationStartedAt ? (application.publicationStartedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</strong>
+          </div>
+          <div>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.FIELDS.PUBLICATION_EXPIRES_AT' | translate }}</span>
+            <strong>{{ application.publicationExpiresAt ? (application.publicationExpiresAt | date:'dd.MM.yyyy HH:mm') : '-' }}</strong>
+          </div>
+          <div>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.FIELDS.CONSENT' | translate }}</span>
+            <strong>{{ (application.consentAccepted ? 'ADMIN_APPLICATION_DETAIL.CONSENT_ACCEPTED' : 'ADMIN_APPLICATION_DETAIL.CONSENT_NOT_ACCEPTED') | translate }}</strong>
+          </div>
+          <div>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.FIELDS.CONSENT_ACCEPTED_AT' | translate }}</span>
+            <strong>{{ application.consentAcceptedAt ? (application.consentAcceptedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</strong>
+          </div>
+        </div>
+
+        <div class="admin-application-detail__comment" *ngIf="application.caseSummary">
+          <span>{{ 'ADMIN_APPLICATION_DETAIL.CASE_SUMMARY' | translate }}</span>
+          <p>{{ application.caseSummary }}</p>
+        </div>
+      </div>
+
+      <div class="admin-application-detail__panel">
+        <h3>{{ 'ADMIN_APPLICATION_DETAIL.ANALYSIS_TITLE' | translate }}</h3>
+        <p>{{ 'ADMIN_APPLICATION_DETAIL.ANALYSIS_HINT' | translate }}</p>
+
+        <div class="admin-application-detail__analysis-metrics">
+          <div>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.WIN_PROBABILITY' | translate }}</span>
+            <strong>{{ application.analysisWinProbability !== undefined ? (application.analysisWinProbability | number:'1.0-2') + '%' : '-' }}</strong>
+          </div>
+        </div>
+
+        <div class="admin-application-detail__comment" *ngIf="application.analysisSummary; else noSummaryBlock">
+          <span>{{ 'ADMIN_APPLICATION_DETAIL.ANALYSIS_SUMMARY' | translate }}</span>
+          <p>{{ application.analysisSummary }}</p>
+        </div>
+        <ng-template #noSummaryBlock>
+          <div class="admin-application-detail__state">
+            <p>{{ 'ADMIN_APPLICATION_DETAIL.NO_ANALYSIS_SUMMARY' | translate }}</p>
+          </div>
+        </ng-template>
+
+        <div class="admin-application-detail__chips" *ngIf="application.analysisRisks?.length">
+          <span>{{ 'ADMIN_APPLICATION_DETAIL.RISKS' | translate }}</span>
+          <div class="admin-application-detail__chip-list">
+            <span class="admin-application-detail__chip" *ngFor="let risk of application.analysisRisks">{{ risk }}</span>
+          </div>
+        </div>
+
+        <div class="admin-application-detail__chips" *ngIf="application.analysisRelevantCases?.length">
+          <span>{{ 'ADMIN_APPLICATION_DETAIL.RELEVANT_CASES' | translate }}</span>
+          <div class="admin-application-detail__chip-list">
+            <span class="admin-application-detail__chip" *ngFor="let relevantCase of application.analysisRelevantCases">{{ relevantCase }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-application-detail__panel">
+      <h3>{{ 'ADMIN_APPLICATION_DETAIL.DOCUMENTS_TITLE' | translate }}</h3>
+      <p>{{ 'ADMIN_APPLICATION_DETAIL.DOCUMENTS_HINT' | translate }}</p>
+
+      <div class="admin-application-detail__state" *ngIf="!application.documents?.length">
+        <p>{{ 'ADMIN_APPLICATION_DETAIL.DOCUMENTS_EMPTY' | translate }}</p>
+      </div>
+
+      <div class="admin-application-detail__documents" *ngIf="application.documents?.length">
+        <div class="admin-application-detail__document" *ngFor="let document of application.documents">
+          <div>
+            <strong>{{ document.originalFileName }}</strong>
+            <span>{{ document.documentCategory }}</span>
+          </div>
+          <button type="button" class="admin-application-detail__ghost-button" (click)="downloadDocument(document)">
+            {{ 'ADMIN_APPLICATION_DETAIL.DOWNLOAD_DOCUMENT' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-application-detail__panel">
+      <h3>{{ 'ADMIN_APPLICATION_DETAIL.OFFERS_TITLE' | translate }}</h3>
+      <p>{{ 'ADMIN_APPLICATION_DETAIL.OFFERS_HINT' | translate }}</p>
+
+      <div class="admin-application-detail__state" *ngIf="!application.offers?.length">
+        <p>{{ 'ADMIN_APPLICATION_DETAIL.OFFERS_EMPTY' | translate }}</p>
+      </div>
+
+      <div class="admin-application-detail__cards" *ngIf="application.offers?.length">
+        <div class="admin-application-detail__entity-card" *ngFor="let offer of application.offers">
+          <div class="admin-application-detail__entity-head">
+            <strong>{{ offer.factorCompanyName || ('ADMIN_APPLICATION_DETAIL.UNKNOWN_FACTOR' | translate) }}</strong>
+            <span>{{ getOfferStatusKey(offer.status) | translate }}</span>
+          </div>
+          <div class="admin-application-detail__entity-body">
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.OFFER_FIELDS.OFFERED_AMOUNT' | translate }}: {{ offer.offeredAmount !== undefined ? (offer.offeredAmount | number:'1.0-2') : '-' }}</span>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.OFFER_FIELDS.COMMISSION' | translate }}: {{ offer.commissionPercent !== undefined ? (offer.commissionPercent | number:'1.0-2') + '%' : '-' }}</span>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.OFFER_FIELDS.VALID_UNTIL' | translate }}: {{ offer.validUntil ? (offer.validUntil | date:'dd.MM.yyyy HH:mm') : '-' }}</span>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.OFFER_FIELDS.SENT_AT' | translate }}: {{ offer.sentAt ? (offer.sentAt | date:'dd.MM.yyyy HH:mm') : '-' }}</span>
+          </div>
+          <div class="admin-application-detail__entity-actions">
+            <button type="button" class="admin-application-detail__ghost-button" *ngIf="offer.contractStorageFileName" (click)="downloadOfferContract(offer)">
+              {{ 'ADMIN_APPLICATION_DETAIL.DOWNLOAD_CONTRACT' | translate }}
+            </button>
+            <a class="admin-application-detail__hero-link" *ngIf="offer.matchId" [routerLink]="['/admin/matches', offer.matchId]">
+              {{ 'ADMIN_APPLICATION_DETAIL.OPEN_MATCH' | translate }}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-application-detail__panel">
+      <h3>{{ 'ADMIN_APPLICATION_DETAIL.MATCHES_TITLE' | translate }}</h3>
+      <p>{{ 'ADMIN_APPLICATION_DETAIL.MATCHES_HINT' | translate }}</p>
+
+      <div class="admin-application-detail__state" *ngIf="!application.matches?.length">
+        <p>{{ 'ADMIN_APPLICATION_DETAIL.MATCHES_EMPTY' | translate }}</p>
+      </div>
+
+      <div class="admin-application-detail__cards" *ngIf="application.matches?.length">
+        <a class="admin-application-detail__entity-card admin-application-detail__entity-card--link" *ngFor="let match of application.matches" [routerLink]="['/admin/matches', match.id]">
+          <div class="admin-application-detail__entity-head">
+            <strong>{{ match.factorCompanyName || ('ADMIN_APPLICATION_DETAIL.UNKNOWN_FACTOR' | translate) }}</strong>
+            <span>{{ getMatchStatusKey(match.status) | translate }}</span>
+          </div>
+          <div class="admin-application-detail__entity-body">
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.MATCH_FIELDS.MATCHED_AT' | translate }}: {{ match.matchedAt ? (match.matchedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</span>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.MATCH_FIELDS.CONTACT_SHARED_AT' | translate }}: {{ match.contactSharedAt ? (match.contactSharedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</span>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.MATCH_FIELDS.COMPLETED_AT' | translate }}: {{ match.completedAt ? (match.completedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="admin-application-detail__panel">
+      <h3>{{ 'ADMIN_APPLICATION_DETAIL.ANALYSES_TITLE' | translate }}</h3>
+      <p>{{ 'ADMIN_APPLICATION_DETAIL.ANALYSES_HINT' | translate }}</p>
+
+      <div class="admin-application-detail__state" *ngIf="!application.additionalAnalyses?.length">
+        <p>{{ 'ADMIN_APPLICATION_DETAIL.ANALYSES_EMPTY' | translate }}</p>
+      </div>
+
+      <div class="admin-application-detail__cards" *ngIf="application.additionalAnalyses?.length">
+        <div class="admin-application-detail__entity-card" *ngFor="let item of application.additionalAnalyses">
+          <div class="admin-application-detail__entity-head">
+            <strong>{{ item.factorCompanyName || ('ADMIN_APPLICATION_DETAIL.UNKNOWN_FACTOR' | translate) }}</strong>
+            <span>{{ getAnalysisStatusKey(item.status) | translate }}</span>
+          </div>
+          <div class="admin-application-detail__entity-body">
+            <span>{{ item.query }}</span>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.ANALYSIS_FIELDS.REQUESTED_AT' | translate }}: {{ item.requestedAt ? (item.requestedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</span>
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.ANALYSIS_FIELDS.COMPLETED_AT' | translate }}: {{ item.completedAt ? (item.completedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</span>
+          </div>
+          <div class="admin-application-detail__comment" *ngIf="hasAnalysisPayload(item)">
+            <span>{{ 'ADMIN_APPLICATION_DETAIL.ANALYSIS_FIELDS.RESULT' | translate }}</span>
+            <p *ngIf="item.resultRecommendation">{{ item.resultRecommendation }}</p>
+            <p *ngIf="item.failureReasonCode">{{ item.failureReasonCode }}</p>
+            <p *ngIf="item.archiveFileId">{{ 'ADMIN_APPLICATION_DETAIL.ANALYSIS_FIELDS.ARCHIVE_FILE_ID' | translate }}: {{ item.archiveFileId }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-application-detail__panel">
+      <h3>{{ 'ADMIN_APPLICATION_DETAIL.TIMELINE_TITLE' | translate }}</h3>
+      <p>{{ 'ADMIN_APPLICATION_DETAIL.TIMELINE_HINT' | translate }}</p>
+
+      <div class="admin-application-detail__state" *ngIf="!application.timeline?.length">
+        <p>{{ 'ADMIN_APPLICATION_DETAIL.TIMELINE_EMPTY' | translate }}</p>
+      </div>
+
+      <div class="admin-application-detail__timeline" *ngIf="application.timeline?.length">
+        <div class="admin-application-detail__timeline-item" *ngFor="let event of application.timeline">
+          <div class="admin-application-detail__timeline-head">
+            <strong>{{ getAuditActionKey(event.action) | translate }}</strong>
+            <span>{{ event.createdAt ? (event.createdAt | date:'dd.MM.yyyy HH:mm') : '-' }}</span>
+          </div>
+          <div class="admin-application-detail__timeline-meta">
+            <span>{{ getAuditEntityKey(event.entityType) | translate }}</span>
+            <span *ngIf="event.actorEmail">{{ event.actorEmail }}</span>
+            <span *ngIf="!event.actorEmail">{{ getAuditRoleKey(event.actorRole) | translate }}</span>
+          </div>
+          <pre class="admin-application-detail__timeline-payload" *ngIf="hasTimelinePayload(event)">{{ event.payload | json }}</pre>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

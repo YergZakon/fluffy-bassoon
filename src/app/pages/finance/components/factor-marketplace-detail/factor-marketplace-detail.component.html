@@ -1,0 +1,275 @@
+<div class="factor-detail">
+  <!-- Обязательство о неразглашении персональных данных (разовое согласие) -->
+  <div class="factor-detail__nda-overlay" *ngIf="showNda()">
+    <div class="factor-detail__nda">
+      <h3>{{ 'FACTOR_MARKETPLACE_DETAIL.NDA_TITLE' | translate }}</h3>
+      <p>{{ 'FACTOR_MARKETPLACE_DETAIL.NDA_TEXT' | translate }}</p>
+      <div class="factor-detail__nda-actions">
+        <button type="button" class="factor-detail__primary-button" (click)="acceptNda()">
+          {{ 'FACTOR_MARKETPLACE_DETAIL.NDA_ACCEPT' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="factor-detail__hero" *ngIf="!isLoading && application">
+    <div>
+      <span class="factor-detail__eyebrow">{{ 'FACTOR_MARKETPLACE_DETAIL.EYEBROW' | translate }}</span>
+      <h2 class="factor-detail__title">{{ application.publicTitle }}</h2>
+      <p class="factor-detail__description">{{ 'FACTOR_MARKETPLACE_DETAIL.DESCRIPTION' | translate }}</p>
+    </div>
+
+    <div class="factor-detail__hero-side">
+      <div class="factor-detail__metric">
+        <span>{{ 'FACTOR_MARKETPLACE_DETAIL.STATUS' | translate }}</span>
+        <strong>{{ getStatusKey() | translate }}</strong>
+      </div>
+
+      <div class="factor-detail__metric" *ngIf="application.winProbability !== undefined && application.winProbability !== null">
+        <span>{{ 'FACTOR_MARKETPLACE_DETAIL.WIN_PROBABILITY' | translate }}</span>
+        <strong>{{ application.winProbability }}%</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="factor-detail__state" *ngIf="isLoading">
+    <h3>{{ 'FACTOR_MARKETPLACE_DETAIL.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_MARKETPLACE_DETAIL.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="factor-detail__state factor-detail__state--danger" *ngIf="accessDenied">
+    <h3>{{ 'FACTOR_MARKETPLACE_DETAIL.ACCESS_DENIED_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_MARKETPLACE_DETAIL.ACCESS_DENIED_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="factor-detail__state factor-detail__state--danger" *ngIf="!isLoading && hasError">
+    <h3>{{ 'FACTOR_MARKETPLACE_DETAIL.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'FACTOR_MARKETPLACE_DETAIL.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="factor-detail__layout" *ngIf="!isLoading && !hasError && !accessDenied && application">
+    <section class="factor-detail__card">
+      <div class="factor-detail__section-header">
+        <h3>{{ 'FACTOR_MARKETPLACE_DETAIL.SUMMARY_TITLE' | translate }}</h3>
+        <p>{{ 'FACTOR_MARKETPLACE_DETAIL.SUMMARY_HINT' | translate }}</p>
+      </div>
+
+      <p class="factor-detail__summary">
+        {{ application.anonymizedSummary || ('FACTOR_MARKETPLACE_DETAIL.NO_SUMMARY' | translate) }}
+      </p>
+
+      <div class="factor-detail__stats">
+        <div class="factor-detail__stat">
+          <span>{{ 'FACTOR_MARKETPLACE_DETAIL.REQUESTED_AMOUNT' | translate }}</span>
+          <strong>{{ application.requestedAmount | number:'1.0-2' }}</strong>
+        </div>
+        <div class="factor-detail__stat">
+          <span>{{ 'FACTOR_MARKETPLACE_DETAIL.CLAIM_AMOUNT' | translate }}</span>
+          <strong>{{ application.claimAmount | number:'1.0-2' }}</strong>
+        </div>
+        <div class="factor-detail__stat">
+          <span>{{ 'FACTOR_MARKETPLACE_DETAIL.REGION' | translate }}</span>
+          <strong>{{ application.regionCode || ('FACTOR_MARKETPLACE_DETAIL.NOT_SPECIFIED' | translate) }}</strong>
+        </div>
+        <div class="factor-detail__stat">
+          <span>{{ 'FACTOR_MARKETPLACE_DETAIL.CASE_STAGE' | translate }}</span>
+          <strong>{{ application.caseStage || ('FACTOR_MARKETPLACE_DETAIL.NOT_SPECIFIED' | translate) }}</strong>
+        </div>
+        <div class="factor-detail__stat" *ngIf="application.publicationExpiresAt">
+          <span>{{ 'FACTOR_MARKETPLACE_DETAIL.EXPIRES_AT' | translate }}</span>
+          <strong>{{ application.publicationExpiresAt | date:'dd.MM.yyyy HH:mm' }}</strong>
+        </div>
+      </div>
+
+      <section class="factor-detail__analysis">
+        <div class="factor-detail__section-header">
+          <h3>{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_TITLE' | translate }}</h3>
+          <p>{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_HINT' | translate }}</p>
+        </div>
+
+        <div class="factor-detail__analysis-meta" *ngIf="analysisOverview">
+          <div class="factor-detail__analysis-pill">
+            <span>{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_LIMIT' | translate }}</span>
+            <strong>{{ analysisOverview.limitPerFactor }}</strong>
+          </div>
+          <div class="factor-detail__analysis-pill">
+            <span>{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_REMAINING' | translate }}</span>
+            <strong>{{ analysisOverview.remainingCount }}</strong>
+          </div>
+          <div class="factor-detail__analysis-pill" *ngIf="analysisOverview.hasUnfinishedRequest">
+            <span>{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_ACTIVE' | translate }}</span>
+            <strong>{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_ACTIVE_VALUE' | translate }}</strong>
+          </div>
+        </div>
+
+        <div class="factor-detail__analysis-form">
+          <label class="factor-detail__analysis-label" for="analysisQuery">
+            {{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_QUERY_LABEL' | translate }}
+          </label>
+          <textarea
+            id="analysisQuery"
+            rows="4"
+            [(ngModel)]="analysisQuery"
+            name="analysisQuery"
+            [disabled]="isSubmittingAnalysis || !!analysisOverview?.hasUnfinishedRequest || (analysisOverview?.remainingCount || 0) <= 0"
+            [placeholder]="'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_QUERY_PLACEHOLDER' | translate"></textarea>
+
+          <p class="factor-detail__analysis-caption" *ngIf="analysisOverview?.hasUnfinishedRequest">
+            {{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_DUPLICATE_HINT' | translate }}
+          </p>
+          <p class="factor-detail__analysis-caption" *ngIf="analysisOverview && analysisOverview.remainingCount <= 0">
+            {{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_LIMIT_REACHED_HINT' | translate }}
+          </p>
+          <p class="factor-detail__analysis-error" *ngIf="analysisActionErrorCode">
+            {{ getAdditionalAnalysisErrorKey() | translate }}
+          </p>
+
+          <button
+            type="button"
+            class="factor-detail__analysis-button"
+            [disabled]="!canSubmitAdditionalAnalysis()"
+            (click)="submitAdditionalAnalysis()">
+            {{ (isSubmittingAnalysis ? 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_ACTION_PROCESSING' : 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_ACTION') | translate }}
+          </button>
+        </div>
+
+        <div class="factor-detail__analysis-state" *ngIf="analysisLoading">
+          <h4>{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_LOADING_TITLE' | translate }}</h4>
+          <p>{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_LOADING_DESCRIPTION' | translate }}</p>
+        </div>
+
+        <div class="factor-detail__analysis-state factor-detail__analysis-state--danger" *ngIf="!analysisLoading && analysisLoadFailed">
+          <h4>{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_LOAD_ERROR_TITLE' | translate }}</h4>
+          <p>{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_LOAD_ERROR_DESCRIPTION' | translate }}</p>
+        </div>
+
+        <div *ngIf="!analysisLoading && !analysisLoadFailed">
+          <div class="factor-detail__analysis-history" *ngIf="getAdditionalAnalysisItems().length; else noAnalysisHistory">
+            <article class="factor-detail__analysis-item" *ngFor="let item of getAdditionalAnalysisItems(); trackBy: trackByAnalysisId">
+              <div class="factor-detail__analysis-item-header">
+                <div>
+                  <h4>{{ item.query }}</h4>
+                  <span class="factor-detail__analysis-status">{{ getAdditionalAnalysisStatusKey(item.status) | translate }}</span>
+                </div>
+
+                <div class="factor-detail__analysis-times">
+                  <span *ngIf="item.requestedAt">
+                    {{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_REQUESTED_AT' | translate }}:
+                    {{ item.requestedAt | date:'dd.MM.yyyy HH:mm' }}
+                  </span>
+                  <span *ngIf="item.completedAt">
+                    {{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_COMPLETED_AT' | translate }}:
+                    {{ item.completedAt | date:'dd.MM.yyyy HH:mm' }}
+                  </span>
+                </div>
+              </div>
+
+              <p class="factor-detail__analysis-result" *ngIf="item.resultSummary">
+                {{ item.resultSummary }}
+              </p>
+
+              <div class="factor-detail__analysis-provider" *ngIf="item.providerCategory || item.providerLanguage">
+                <span *ngIf="item.providerCategory">
+                  <strong>{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_PROVIDER_CATEGORY' | translate }}:</strong>
+                  {{ item.providerCategory }}
+                </span>
+                <span *ngIf="item.providerLanguage">
+                  <strong>{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_PROVIDER_LANGUAGE' | translate }}:</strong>
+                  {{ item.providerLanguage }}
+                </span>
+              </div>
+
+              <div class="factor-detail__analysis-detailed" *ngIf="item.resultDetailedText">
+                <span class="factor-detail__card-eyebrow">{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_DETAILED_TEXT' | translate }}</span>
+                <p>{{ item.resultDetailedText }}</p>
+              </div>
+
+              <div class="factor-detail__analysis-grid" *ngIf="item.resultRisks?.length || item.relevantCases?.length || item.resultLimitations?.length || item.resultNpaItems?.length || item.resultRecommendation">
+                <div class="factor-detail__analysis-column" *ngIf="item.resultRisks?.length">
+                  <span class="factor-detail__card-eyebrow">{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_RISKS' | translate }}</span>
+                  <ul>
+                    <li *ngFor="let risk of item.resultRisks">{{ risk }}</li>
+                  </ul>
+                </div>
+
+                <div class="factor-detail__analysis-column" *ngIf="item.relevantCases?.length">
+                  <span class="factor-detail__card-eyebrow">{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_CASES' | translate }}</span>
+                  <ul>
+                    <li *ngFor="let relatedCase of item.relevantCases">{{ relatedCase }}</li>
+                  </ul>
+                </div>
+
+                <div class="factor-detail__analysis-column" *ngIf="item.resultLimitations?.length">
+                  <span class="factor-detail__card-eyebrow">{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_LIMITATIONS' | translate }}</span>
+                  <ul>
+                    <li *ngFor="let limitation of item.resultLimitations">{{ limitation }}</li>
+                  </ul>
+                </div>
+
+                <div class="factor-detail__analysis-column" *ngIf="item.resultNpaItems?.length">
+                  <span class="factor-detail__card-eyebrow">{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_NPA' | translate }}</span>
+                  <ul>
+                    <li *ngFor="let npa of item.resultNpaItems">{{ npa }}</li>
+                  </ul>
+                </div>
+              </div>
+
+              <p class="factor-detail__analysis-recommendation" *ngIf="item.resultRecommendation">
+                <strong>{{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_RECOMMENDATION' | translate }}:</strong>
+                {{ item.resultRecommendation }}
+              </p>
+
+              <p class="factor-detail__analysis-error" *ngIf="item.failureReasonDetail">
+                {{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_FAILURE' | translate }}:
+                {{ item.failureReasonDetail }}
+              </p>
+            </article>
+          </div>
+
+          <ng-template #noAnalysisHistory>
+            <p class="factor-detail__documents-empty">
+              {{ 'FACTOR_MARKETPLACE_DETAIL.ADDITIONAL_ANALYSIS_EMPTY' | translate }}
+            </p>
+          </ng-template>
+        </div>
+      </section>
+
+      <div class="factor-detail__actions">
+        <a routerLink="/factor/marketplace" class="factor-detail__secondary-link">
+          {{ 'FACTOR_MARKETPLACE_DETAIL.BACK_TO_MARKETPLACE' | translate }}
+        </a>
+        <a [routerLink]="['/factor/offers/new', application.id]" class="factor-detail__primary-link">
+          {{ 'FACTOR_MARKETPLACE_DETAIL.CREATE_OFFER' | translate }}
+        </a>
+      </div>
+    </section>
+
+    <aside class="factor-detail__sidebar">
+      <section class="factor-detail__card" *ngIf="getRiskItems().length">
+        <span class="factor-detail__card-eyebrow">{{ 'FACTOR_MARKETPLACE_DETAIL.RISKS_TITLE' | translate }}</span>
+        <ul>
+          <li *ngFor="let risk of getRiskItems()">{{ risk }}</li>
+        </ul>
+      </section>
+
+      <section class="factor-detail__card" *ngIf="getRelevantCases().length">
+        <span class="factor-detail__card-eyebrow">{{ 'FACTOR_MARKETPLACE_DETAIL.CASES_TITLE' | translate }}</span>
+        <ul>
+          <li *ngFor="let item of getRelevantCases()">{{ item }}</li>
+        </ul>
+      </section>
+
+      <section class="factor-detail__card">
+        <span class="factor-detail__card-eyebrow">{{ 'FACTOR_MARKETPLACE_DETAIL.DOCUMENTS_TITLE' | translate }}</span>
+        <p class="factor-detail__documents-empty" *ngIf="!getDocuments().length">
+          {{ 'FACTOR_MARKETPLACE_DETAIL.DOCUMENTS_EMPTY' | translate }}
+        </p>
+        <ul *ngIf="getDocuments().length">
+          <li *ngFor="let document of getDocuments(); let i = index">
+            {{ 'FACTOR_MARKETPLACE_DETAIL.DOCUMENT_LABEL' | translate:{ index: i + 1 } }}
+          </li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</div>

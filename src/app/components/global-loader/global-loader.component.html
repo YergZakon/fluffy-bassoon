@@ -1,0 +1,44 @@
+<div
+  *ngIf="isLoading"
+  class="global-loader">
+  <div class="global-loader__content">
+    <ng-container *ngIf="!(apiService.uploadFile$ | async)">
+      <ng-container *ngIf="!isProgress">
+        <img
+          src="assets/img/spinner.svg"
+          alt="Spinner"
+          class="global-loader__content-img">
+        <p class="global-loader__content-description">{{ 'SPINNER.DESCRIPTION' | translate }}</p>
+      </ng-container>
+
+      <ng-container *ngIf="isProgress">
+        <div class="global-loader__content-progress">
+          <span [style]="{ 'width': widthValue }"></span>
+        </div>
+        <p class="global-loader__content-description">
+          <span>{{'SPINNER.RESPONSE_WAIT' | translate}}</span>
+          {{'SPINNER.WAIT' | translate}}
+        </p>
+        <p class="global-loader__content-description">{{ status }}</p>
+      </ng-container>
+    </ng-container>
+
+    <ng-container *ngIf="(apiService.uploadFile$ | async) as upload">
+      <div
+        *ngIf="upload.isUploading"
+        class="global-loader__content-progress">
+        <span [style.width]="upload.percent + '%'"></span>
+      </div>
+      <p
+        *ngIf="upload.isUploading"
+        class="global-loader__content-description">
+        {{'GLOBAL_LOADER_FILE.LOADER' | translate}}
+      </p>
+      <p
+        *ngIf="upload.fileName"
+        class="global-loader__content-description">
+        {{ upload.fileName }}
+      </p>
+    </ng-container>
+  </div>
+</div>

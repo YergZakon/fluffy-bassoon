@@ -1,0 +1,264 @@
+<form
+  [formGroup]="form"
+  class="request">
+  <div
+    [class.isOpen]="isOpen"
+    class="request__left">
+    <div class="request__left-top">
+      <button
+        (click)="isOpen = !isOpen"
+        [class.isOpen]="isOpen"
+        class="open-btn">
+        <img
+          src="assets/img/open-icon.svg"
+          alt="Open icon">
+      </button>
+      <button
+        (click)="crateNewRequest()"
+        class="btn-menu">
+        <span
+          class="btn-menu__name">
+          {{ 'RESULT.NEW_REQUEST' | translate }}
+        </span>
+        <img
+          src="assets/img/edit.svg"
+          alt="plus"
+          class="btn-menu__icon">
+      </button>
+      <button
+        (click)="openModalFaq()"
+        class="btn-menu">
+        <span
+          class="btn-menu__name">
+          {{ 'RESULT.FAQ' | translate }}
+        </span>
+        <img
+          src="assets/img/message-question.svg"
+          alt="plus"
+          class="btn-menu__icon">
+      </button>
+      <button
+        (click)="goToMyApplications()"
+        class="btn-menu">
+        <span
+          class="btn-menu__name">
+          {{ 'FINANCE.MY_APPLICATIONS' | translate }}
+        </span>
+        <img
+          src="assets/img/document.svg"
+          alt="applications"
+          class="btn-menu__icon">
+      </button>
+    </div>
+    <div class="request__left-body">
+      <app-request-per-day
+        *ngFor="let item of requestHistoryList"
+        [item]="item"
+        (selectRequestEvent)="isOpen = false">
+      </app-request-per-day>
+    </div>
+  </div>
+  <div
+    [class.isOpen]="isOpen"
+    [class.new-request]="isNewRequest"
+    class="request__right">
+    <div
+      *ngIf="!isNewRequest"
+      class="request__right-top">
+      <div class="left">
+        <h4 class="headline">{{ title }}</h4>
+        <span
+          *ngIf="type"
+          [style]="{'background-color': type.backgroundColor, 'color': type.textColor}"
+          (mouseenter)="tooltipService.onHover($event, localStorage.getItem('locale') ==='ru' ? type.nameRu : type.nameKz, 'right-bottom')"
+          (mouseleave)="tooltipService.hideTooltip()"
+          class="tag">
+          {{ localStorage.getItem('locale') ==='ru' ? type.nameRu : type.nameKz }}
+        </span>
+      </div>
+      <div class="right">
+        <span
+          *ngIf="userCategory"
+          class="user-category">
+          {{ userCategoryLang }}
+        </span>
+        <button
+          (click)="openModalFontSize()"
+          class="btn-text-size">
+          <img
+            src="assets/img/font.svg"
+            alt="font"
+            class="btn-text-size__icon">
+          {{ 'FONT_SIZE_CHANGE.FONT_SIZE' | translate }}
+        </button>
+      </div>
+    </div>
+    <div
+      *ngIf="!isNewRequest"
+      [ngClass]="getFundingBannerClass()"
+      class="finance-banner">
+      <div class="finance-banner__content">
+        <span class="finance-banner__eyebrow">{{ 'FINANCE.TITLE' | translate }}</span>
+        <h4 class="finance-banner__title">{{ getFundingTitleKey() | translate }}</h4>
+        <p class="finance-banner__description">{{ getFundingDescriptionKey() | translate }}</p>
+      </div>
+      <div class="finance-banner__side">
+        <span
+          *ngIf="fundingEligibility?.winProbability != null"
+          class="finance-banner__probability">
+          {{ 'FINANCE.WIN_PROBABILITY' | translate }}:
+          {{ fundingEligibility?.winProbability | number:'1.0-2' }}%
+        </span>
+        <button
+          *ngIf="chatId && canGetFunding()"
+          (click)="openFinanceModule()"
+          class="btn btn-accent">
+          {{ 'FINANCE.CTA' | translate }}
+        </button>
+      </div>
+    </div>
+    <div
+      *ngIf="!isNewRequest"
+      #scrollContainer
+      (scroll)="onScroll()"
+      class="request__right-response">
+      <div>
+        <ng-container *ngFor="let item of chatList">
+          <div
+            [class.response]="item.role === 'ASSISTANT'"
+            [class.request]="item.role === 'USER'"
+            class="request-item">
+
+            <ul
+              *ngIf="item.role === 'USER'"
+              class="request-item__list">
+              <li
+                *ngFor="let file of item.userDocuments"
+                [style]="{fontSize: localStorage.getItem('currentFontSize') + 'px'}"
+                (click)="downloadUserFile(file.fileName)"
+                class="request-item__list-item">
+                <img
+                  src="assets/img/document.svg"
+                  alt="Document"
+                  class="icon">
+                <span class="file-name">
+                  {{ file.originalFileName }}
+                </span>
+              </li>
+            </ul>
+
+            <p
+              [style]="{fontSize: localStorage.getItem('currentFontSize') + 'px'}"
+              class="request-item__content">
+              {{ item.content }}
+            </p>
+
+            <button
+              (click)="copyText(item.content)"
+              class="request-item__copy">
+              <img src="assets/img/copy.svg" alt="Copy">
+            </button>
+
+<!--Скрываю одна из версий дизайна-->
+<!--            <div-->
+<!--              *ngIf="item.files?.length"-->
+<!--              class="request-item__download-block">-->
+<!--              <p class="request-item__download-block-description">-->
+<!--                {{ 'REQUEST.TEMPLATE_READY' | translate }}-->
+<!--              </p>-->
+<!--              <button-->
+<!--                (click)="openModalDownloadFiles(item.files)"-->
+<!--                class="btn btn-icon btn-accent">-->
+<!--                <img src="assets/img/generate.svg">-->
+<!--                {{ 'REQUEST.DOC' | translate }}-->
+<!--              </button>-->
+<!--            </div>-->
+
+            <ul
+              *ngIf="item.files?.length"
+              class="request-item__files">
+              <li
+                *ngFor="let file  of item.files; let i = index"
+                (click)="openPreviewFile(file)"
+                class="request-item__files-item">
+                {{ 'RESULT.DOWNLOAD_FILE' | translate }} {{ i + 1 }})
+              </li>
+            </ul>
+
+<!--            Скрываю по требованию задачи-->
+<!--            <span-->
+<!--              *ngIf="!!item?.template"-->
+<!--              (click)="downloadZipFile(item.template)"-->
+<!--              class="request-item__template">-->
+<!--               <img-->
+<!--                 src="assets/img/document.svg"-->
+<!--                 alt="Document"-->
+<!--                 class="icon">-->
+<!--              {{ 'REQUEST.DOWNLOAD_TEMPLATE' | translate }}-->
+<!--            </span>-->
+
+          </div>
+          <app-generate-doc
+            *ngIf="item.role === 'ASSISTANT'"
+            [chatId]="item.chatId"
+            [id]="item.id"
+            [template]="item?.template ?? ''"
+            [generatedFile]="item?.generatedFile"
+          >
+          </app-generate-doc>
+        </ng-container>
+      </div>
+      <button
+        [class.active]="isViewButtonScroll"
+        (click)="scrollToBottom()"
+        class="scroll-btn">
+        <img src="assets/img/arrow-bottom.svg" alt="Bottom">
+      </button>
+    </div>
+    <div
+      [class.active]="isNewRequest"
+      class="fix-block">
+      <h3
+        *ngIf="isNewRequest"
+        class="title">
+        {{ 'REQUEST.LEGAL_SUPPORT_QUESTION' | translate }}
+      </h3>
+      <div class="request__right-request">
+        <app-file-uploader
+          (uploadedFilesCount)="uploadedFilesCount($event)">
+        </app-file-uploader>
+        <div class="textarea-block">
+          <textarea
+            #autoResize
+            formControlName="content"
+            placeholder="{{'REQUEST.ASK_SOMETHING' | translate }}"
+            [style]="{fontSize: localStorage.getItem('currentFontSize') + 'px'}"
+            (input)="autoGrow(autoResize)"
+            class="request-item">
+          </textarea>
+          <span class="textarea-block__error">{{globalFormErrorCheckService.getErrorMessage('content', form)}}</span>
+        </div>
+
+        <button
+          [disabled]="form.invalid"
+          (click)="sendMessageChat()"
+          class="send-request">
+          <img
+            src="assets/img/send.svg"
+            alt="Send"
+            class="send-request__icon">
+        </button>
+
+        <button
+          [disabled]="filesCount >=5"
+          (click)="attachFile()"
+          class="attach-file">
+          <img
+            src="assets/img/attach.svg"
+            alt="Attach file"
+            class="send-request__icon">
+        </button>
+      </div>
+    </div>
+  </div>
+</form>

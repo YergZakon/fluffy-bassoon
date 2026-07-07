@@ -1,0 +1,82 @@
+<div class="auth-page">
+  <form
+    [formGroup]="form"
+    (ngSubmit)="sendFormData()"
+    class="auth-page__form">
+<!--    <h2 class="auth-page__form-headline">Legal Expert</h2>-->
+    <img src="assets/img/logo-login.svg" alt="Logo" class="auth-page__form-logo">
+    <p class="auth-page__form-description">{{ 'REGISTER.DESCRIPTION' | translate }}</p>
+    <label
+      [class.error]="errorMail"
+      class="auth-page__form-line input-block">
+      <input
+        formControlName="email"
+        placeholder="{{'REGISTER.MAIL' | translate}}"
+        type="email"
+        class="input-block__input">
+      <span class="input-block__error">{{ errorMail }}</span>
+    </label>
+    <label
+      [class.error]="errorFistName"
+      class="auth-page__form-line input-block">
+      <input
+        formControlName="lastName"
+        placeholder="{{'REGISTER.FIST_NAME' | translate}}"
+        type="text"
+        class="input-block__input">
+      <span class="input-block__error">{{ errorFistName }}</span>
+    </label>
+    <label
+      [class.error]="errorMiddleName"
+      class="auth-page__form-line input-block">
+      <input
+        formControlName="firstName"
+        placeholder="{{'REGISTER.LAST_NAME' | translate}}"
+        type="text"
+        class="input-block__input">
+      <span class="input-block__error">{{ errorMiddleName }}</span>
+    </label>
+    <label class="auth-page__form-line input-block">
+      <input
+        formControlName="middleName"
+        placeholder="{{'REGISTER.SURNAME' | translate}}"
+        type="text"
+        class="input-block__input">
+    </label>
+    <div class="auth-page__form-line input-block">
+      <app-custom-select
+        formControlName="userCategory"
+        [list]="userCategoryList"
+        [errorText]="errorUserCategory"
+        placeholder="{{'REGISTER.LEGAL_LITERACY' | translate}}">
+      </app-custom-select>
+    </div>
+    <div class="auth-page__form-line">
+      <app-custom-checkbox
+        [formControl]="checkBox"
+        (clickLinkEvent)="clickLink()"
+        title="{{'REGISTER.USER_AGREEMENT_TITLE' | translate}}"
+        link="{{'REGISTER.USER_AGREEMENT_LINK' | translate}}">
+      </app-custom-checkbox>
+    </div>
+    <button
+      [disabled]="form.invalid || !checkBox.value"
+      type="submit"
+      class="btn btn-accent">
+      {{ 'REGISTER.CONTINUE' | translate }}
+    </button>
+    <div class="auth-page__form-login">
+      <p class="description">
+        {{ 'REGISTER.IS_ACCOUNT' | translate }}
+      </p>
+      <a
+        routerLink="/login"
+        class="link">
+        {{ 'REGISTER.LOGIN' | translate }}
+      </a>
+    </div>
+  </form>
+  <div class="auth-page__lang">
+    <app-lang-select></app-lang-select>
+  </div>
+</div>

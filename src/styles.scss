@@ -1,0 +1,152 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Mulish:ital,wght@0,200..1000;1,200..1000&display=swap');
+
+@import "ngx-toastr/toastr";
+@import "assets/styles/auth-page";
+@import "assets/styles/buttons";
+@import "assets/styles/inputs";
+@import "assets/styles/chart";
+
+html {
+  text-rendering: optimizeLegibility;
+  min-width: 320px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Mulish", sans-serif;
+  background-color: #F0F9FB;
+}
+
+input,
+textarea {
+  font-family: "Mulish", sans-serif;
+}
+
+:root {
+  font-size: 10px;
+  @media screen and (max-width: 425px){
+    font-size: 8px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  outline: none;
+
+  &:after,
+  &:before {
+    box-sizing: inherit;
+    transition: inherit;
+  }
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+ul,
+li {
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  text-decoration: none;
+  transition: 0.3s all;
+
+  &:hover {
+  }
+}
+
+ul {
+  li {
+    list-style: none;
+  }
+}
+
+ol {
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+button {
+  cursor: pointer;
+  transition: 0.3s all;
+  border: none;
+  background-color: transparent;
+}
+
+h2.headline {
+  font-size: 2.4rem;
+  font-weight: 700;
+  @media screen and (max-width: 525px){
+    font-size: 1.8rem;
+  }
+}
+
+h3.headline {
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.container {
+  width: 100%;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 0 40px;
+  @media screen and (max-width: 1600px) {
+    padding: 0 24px;
+  }
+  @media screen and (max-width: 580px) {
+    padding: 0 20px;
+  }
+  @media screen and (max-width: 425px) {
+    padding: 0 16px;
+  }
+
+}
+
+main {
+  height: calc(100vh - 170px);
+  min-height: calc(100vh - 141px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  @media screen and (max-width: 768px) {
+    min-height: calc(100vh - 189px);
+  }
+
+  &.active {
+    height: auto;
+    min-height: calc(100vh - 65px);
+    @media screen and (max-width: 768px) {
+      min-height: calc(100vh - 113px);
+    }
+  }
+}
+
+#toast-container {
+  font-size: 1.4rem;
+}
+
+.modal-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  padding-right: 60px;
+  @media screen and (max-width: 580px) {
+    font-size: 18px;
+  }
+  @media screen and (max-width: 425px) {
+    padding-right: 0;
+  }
+}

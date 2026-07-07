@@ -1,0 +1,155 @@
+<div class="admin-match-detail">
+  <div class="admin-match-detail__hero">
+    <div>
+      <span class="admin-match-detail__eyebrow">{{ 'ADMIN_MATCH_DETAIL.EYEBROW' | translate }}</span>
+      <h2>{{ 'ADMIN_MATCH_DETAIL.TITLE' | translate }}</h2>
+      <p>{{ 'ADMIN_MATCH_DETAIL.DESCRIPTION' | translate }}</p>
+    </div>
+
+    <div class="admin-match-detail__hero-actions">
+      <a routerLink="/admin/matches" class="admin-match-detail__hero-link">
+        {{ 'ADMIN_MATCH_DETAIL.BACK_TO_LIST' | translate }}
+      </a>
+      <a class="admin-match-detail__ghost-button" *ngIf="match?.applicationId" [routerLink]="['/admin/applications', match?.applicationId]">
+        {{ 'ADMIN_MATCH_DETAIL.OPEN_APPLICATION' | translate }}
+      </a>
+    </div>
+  </div>
+
+  <div class="admin-match-detail__state" *ngIf="isLoading">
+    <h3>{{ 'ADMIN_MATCH_DETAIL.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_MATCH_DETAIL.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-match-detail__state admin-match-detail__state--danger" *ngIf="!isLoading && accessDenied">
+    <h3>{{ 'ADMIN_MATCH_DETAIL.ACCESS_DENIED_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_MATCH_DETAIL.ACCESS_DENIED_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="admin-match-detail__state admin-match-detail__state--danger" *ngIf="!isLoading && !accessDenied && hasError">
+    <h3>{{ 'ADMIN_MATCH_DETAIL.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN_MATCH_DETAIL.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !accessDenied && !hasError && match">
+    <div class="admin-match-detail__summary">
+      <div>
+        <span class="admin-match-detail__status-label">{{ 'ADMIN_MATCH_DETAIL.CURRENT_STATUS' | translate }}</span>
+        <strong>{{ getStatusKey(match.status) | translate }}</strong>
+      </div>
+      <div class="admin-match-detail__summary-meta">
+        <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.MATCHED_AT' | translate }}: {{ match.matchedAt ? (match.matchedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</span>
+        <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.UPDATED_AT' | translate }}: {{ match.updatedAt ? (match.updatedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</span>
+      </div>
+    </div>
+
+    <div class="admin-match-detail__panel">
+      <h3>{{ match.applicationTitle || match.applicationId }}</h3>
+      <p>{{ 'ADMIN_MATCH_DETAIL.OVERVIEW_HINT' | translate }}</p>
+
+      <div class="admin-match-detail__properties">
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.APPLICATION_ID' | translate }}</span>
+          <strong>{{ match.applicationId }}</strong>
+        </div>
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.APPLICATION_STATUS' | translate }}</span>
+          <strong>{{ getApplicationStatusKey(match.applicationStatus) | translate }}</strong>
+        </div>
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.APPLICANT_ID' | translate }}</span>
+          <strong>{{ match.applicantUserId || '-' }}</strong>
+        </div>
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.CASE_STAGE' | translate }}</span>
+          <strong>{{ humanizeCode(match.applicationCaseStage) }}</strong>
+        </div>
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.REGION_CODE' | translate }}</span>
+          <strong>{{ humanizeCode(match.applicationRegionCode) }}</strong>
+        </div>
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.REQUESTED_AMOUNT' | translate }}</span>
+          <strong>{{ match.applicationRequestedAmount !== undefined ? (match.applicationRequestedAmount | number:'1.0-2') : '-' }}</strong>
+        </div>
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.CLAIM_AMOUNT' | translate }}</span>
+          <strong>{{ match.applicationClaimAmount !== undefined ? (match.applicationClaimAmount | number:'1.0-2') : '-' }}</strong>
+        </div>
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.OFFER_ID' | translate }}</span>
+          <strong>{{ match.offerId }}</strong>
+        </div>
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.OFFER_STATUS' | translate }}</span>
+          <strong>{{ getOfferStatusKey(match.offerStatus) | translate }}</strong>
+        </div>
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.OFFERED_AMOUNT' | translate }}</span>
+          <strong>{{ match.offeredAmount !== undefined ? (match.offeredAmount | number:'1.0-2') : '-' }}</strong>
+        </div>
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.COMMISSION' | translate }}</span>
+          <strong>{{ match.commissionPercent !== undefined ? (match.commissionPercent | number:'1.0-2') + '%' : '-' }}</strong>
+        </div>
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.VALID_UNTIL' | translate }}</span>
+          <strong>{{ match.offerValidUntil ? (match.offerValidUntil | date:'dd.MM.yyyy HH:mm') : '-' }}</strong>
+        </div>
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.ACCEPTED_AT' | translate }}</span>
+          <strong>{{ match.offerAcceptedAt ? (match.offerAcceptedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</strong>
+        </div>
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.FACTOR_PROFILE_ID' | translate }}</span>
+          <strong>{{ match.factorProfileId || '-' }}</strong>
+        </div>
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.FACTOR_COMPANY_NAME' | translate }}</span>
+          <strong>{{ match.factorCompanyName || '-' }}</strong>
+        </div>
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.CONTACT_SHARED_AT' | translate }}</span>
+          <strong>{{ match.contactSharedAt ? (match.contactSharedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</strong>
+        </div>
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.COMPLETED_AT' | translate }}</span>
+          <strong>{{ match.completedAt ? (match.completedAt | date:'dd.MM.yyyy HH:mm') : '-' }}</strong>
+        </div>
+        <div>
+          <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.BROKEN_AT' | translate }}</span>
+          <strong>{{ match.brokenAt ? (match.brokenAt | date:'dd.MM.yyyy HH:mm') : '-' }}</strong>
+        </div>
+      </div>
+
+      <div class="admin-match-detail__comment" *ngIf="match.offerConditionsText">
+        <span>{{ 'ADMIN_MATCH_DETAIL.FIELDS.CONDITIONS' | translate }}</span>
+        <p>{{ match.offerConditionsText }}</p>
+      </div>
+    </div>
+
+    <div class="admin-match-detail__panel">
+      <h3>{{ 'ADMIN_MATCH_DETAIL.TIMELINE_TITLE' | translate }}</h3>
+      <p>{{ 'ADMIN_MATCH_DETAIL.TIMELINE_HINT' | translate }}</p>
+
+      <div class="admin-match-detail__state" *ngIf="!match.timeline?.length">
+        <p>{{ 'ADMIN_MATCH_DETAIL.TIMELINE_EMPTY' | translate }}</p>
+      </div>
+
+      <div class="admin-match-detail__timeline" *ngIf="match.timeline?.length">
+        <div class="admin-match-detail__timeline-item" *ngFor="let event of match.timeline">
+          <div class="admin-match-detail__timeline-head">
+            <strong>{{ getAuditActionKey(event.action) | translate }}</strong>
+            <span>{{ event.createdAt ? (event.createdAt | date:'dd.MM.yyyy HH:mm') : '-' }}</span>
+          </div>
+          <div class="admin-match-detail__timeline-meta">
+            <span>{{ getAuditEntityKey(event.entityType) | translate }}</span>
+            <span *ngIf="event.actorEmail">{{ event.actorEmail }}</span>
+            <span *ngIf="!event.actorEmail">{{ getAuditRoleKey(event.actorRole) | translate }}</span>
+          </div>
+          <pre class="admin-match-detail__timeline-payload" *ngIf="hasTimelinePayload(event)">{{ event.payload | json }}</pre>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

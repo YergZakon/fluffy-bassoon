@@ -1,0 +1,21 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="calendar" clip-path="url(#clip0_4001_7880)">
+<g id="Group 11">
+<path id="Vector" d="M7.77783 1.44531V4.61198" stroke="white" stroke-width="2" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_2" d="M16.2222 1.44531V4.61198" stroke="white" stroke-width="2" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_3" d="M3.02783 8.92969H20.9723" stroke="white" stroke-width="2" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_4" d="M21.5 8.30512V17.2773C21.5 20.444 19.9167 22.5551 16.2222 22.5551H7.77778C4.08333 22.5551 2.5 20.444 2.5 17.2773V8.30512C2.5 5.13845 4.08333 3.02734 7.77778 3.02734H16.2222C19.9167 3.02734 21.5 5.13845 21.5 8.30512Z" stroke="white" stroke-width="2" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_5" d="M15.8999 13.7934H15.9094" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_6" d="M15.8999 16.9614H15.9094" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_7" d="M11.9951 13.7934H12.0046" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_8" d="M11.9951 16.9614H12.0046" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_9" d="M8.08839 13.7934H8.09787" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_10" d="M8.08839 16.9614H8.09787" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_4001_7880">
+<rect width="24" height="24" fill="white"/>
+</clipPath>
+</defs>
+</svg>

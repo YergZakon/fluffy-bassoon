@@ -1,0 +1,31 @@
+@import "../../../../assets/styles/colors";
+
+:host {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  height: 100%;
+}
+
+.auth-page {
+  &__form-subtitle {
+    text-align: center;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 600;
+    color: $light-dart-color;
+    margin-bottom: 32px;
+  }
+
+  &__form-description {
+    text-align: left;
+
+    span {
+      color: $accent-color;
+    }
+  }
+
+  &__form-description:last-child {
+    margin-bottom: 0;
+  }
+}

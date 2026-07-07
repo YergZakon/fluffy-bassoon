@@ -1,0 +1,59 @@
+@import "src/assets/styles/colors";
+
+.header {
+  padding: 12px 0;
+
+  .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__left {
+    display: flex;
+    align-items: center;
+  }
+
+  &__left-title {
+    color: $accent-color;
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 800;
+    line-height: normal;
+    @media screen and (max-width: 525px){
+      display: none;
+    }
+  }
+
+  &__left-icon {
+    width: auto;
+    height: 36px;
+    object-fit: contain;
+    display: block;
+    margin-left: 16px;
+  }
+
+  &__left-nav {
+    @media screen and (max-width: 768px) {
+      display: none;
+    }
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    .btn {
+      margin-left: 16px;
+    }
+  }
+
+  &__right-lang {
+    padding: 10px 18px;
+    border: none;
+    background-color: transparent;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: $accent-color;
+    transition: .3s all;
+  }
+}

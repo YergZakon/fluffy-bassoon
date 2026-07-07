@@ -1,0 +1,117 @@
+<div class="funding-eligibility">
+  <div class="funding-eligibility__state" *ngIf="isLoading">
+    <h3>{{ 'FINANCE_ELIGIBILITY.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'FINANCE_ELIGIBILITY.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="funding-eligibility__state funding-eligibility__state--danger" *ngIf="!isLoading && hasError">
+    <h3>{{ 'FINANCE_ELIGIBILITY.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'FINANCE_ELIGIBILITY.ERROR_DESCRIPTION' | translate }}</p>
+
+    <div class="funding-eligibility__actions">
+      <button
+        type="button"
+        class="funding-eligibility__primary-button"
+        *ngIf="chatId"
+        (click)="openApplication()">
+        {{ 'FINANCE_ELIGIBILITY.CREATE_APPLICATION' | translate }}
+      </button>
+      <button type="button" class="funding-eligibility__secondary-button" (click)="loadEligibility()">
+        {{ 'FINANCE_ELIGIBILITY.REBUILD' | translate }}
+      </button>
+      <a *ngIf="chatId" [routerLink]="['/request', chatId]" class="funding-eligibility__secondary-link">
+        {{ 'FINANCE_ELIGIBILITY.BACK_TO_CHAT' | translate }}
+      </a>
+    </div>
+  </div>
+
+  <div class="funding-eligibility__hero" [ngClass]="getHeroToneClass()" *ngIf="!isLoading && !hasError && eligibility">
+    <div>
+      <span class="funding-eligibility__eyebrow">{{ 'FINANCE_ELIGIBILITY.EYEBROW' | translate }}</span>
+      <h2 class="funding-eligibility__title">{{ 'FINANCE_ELIGIBILITY.TITLE' | translate }}</h2>
+      <p class="funding-eligibility__description">{{ 'FINANCE_ELIGIBILITY.DESCRIPTION' | translate }}</p>
+    </div>
+
+    <div class="funding-eligibility__hero-side">
+      <div class="funding-eligibility__metric">
+        <span>{{ 'FINANCE_ELIGIBILITY.CHAT_ID' | translate }}</span>
+        <strong>#{{ eligibility.chatId }}</strong>
+      </div>
+
+      <div class="funding-eligibility__metric" *ngIf="eligibility.winProbability !== undefined && eligibility.winProbability !== null">
+        <span>{{ 'FINANCE.WIN_PROBABILITY' | translate }}</span>
+        <strong>{{ eligibility.winProbability }}%</strong>
+      </div>
+
+      <div class="funding-eligibility__metric">
+        <span>{{ 'FINANCE_ELIGIBILITY.ELIGIBILITY_STATUS_LABEL' | translate }}</span>
+        <strong>{{ getEligibilityStatusKey() | translate }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="funding-eligibility__layout" *ngIf="!isLoading && !hasError && eligibility">
+    <section class="funding-eligibility__card">
+      <div class="funding-eligibility__section-header">
+        <h3>{{ getStatusTitleKey() | translate }}</h3>
+        <p>{{ getStatusDescriptionKey() | translate }}</p>
+      </div>
+
+      <div class="funding-eligibility__reason" *ngIf="hasReason()">
+        <span>{{ 'FINANCE_ELIGIBILITY.REASON_LABEL' | translate }}</span>
+        <strong>{{ getReasonKey() | translate }}</strong>
+      </div>
+
+      <div class="funding-eligibility__inline-alert" *ngIf="hasRebuildError">
+        {{ 'FINANCE_ELIGIBILITY.REBUILD_ERROR' | translate }}
+      </div>
+
+      <div class="funding-eligibility__actions">
+        <button
+          type="button"
+          class="funding-eligibility__primary-button"
+          *ngIf="canApply()"
+          (click)="openApplication()">
+          {{ 'FINANCE_ELIGIBILITY.CREATE_APPLICATION' | translate }}
+        </button>
+
+        <button
+          type="button"
+          class="funding-eligibility__secondary-button"
+          [disabled]="isRebuilding"
+          (click)="rebuildAnalysis()">
+          {{ (isRebuilding ? 'FINANCE_ELIGIBILITY.REBUILDING' : 'FINANCE_ELIGIBILITY.REBUILD') | translate }}
+        </button>
+
+        <a *ngIf="chatId" [routerLink]="['/request', chatId]" class="funding-eligibility__secondary-link">
+          {{ 'FINANCE_ELIGIBILITY.BACK_TO_CHAT' | translate }}
+        </a>
+      </div>
+    </section>
+
+    <aside class="funding-eligibility__sidebar">
+      <section class="funding-eligibility__card">
+        <span class="funding-eligibility__card-eyebrow">{{ 'FINANCE_ELIGIBILITY.STATUS_CARD_TITLE' | translate }}</span>
+
+        <div class="funding-eligibility__status-grid">
+          <div class="funding-eligibility__status-item">
+            <span>{{ 'FINANCE_ELIGIBILITY.ANALYSIS_STATUS_LABEL' | translate }}</span>
+            <strong>{{ getAnalysisStatusKey() | translate }}</strong>
+          </div>
+          <div class="funding-eligibility__status-item">
+            <span>{{ 'FINANCE_ELIGIBILITY.ELIGIBILITY_STATUS_LABEL' | translate }}</span>
+            <strong>{{ getEligibilityStatusKey() | translate }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="funding-eligibility__card">
+        <span class="funding-eligibility__card-eyebrow">{{ 'FINANCE_ELIGIBILITY.NEXT_STEPS_TITLE' | translate }}</span>
+
+        <ul class="funding-eligibility__steps">
+          <li *ngFor="let stepKey of getNextStepKeys()">{{ stepKey | translate }}</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</div>

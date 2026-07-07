@@ -1,0 +1,72 @@
+@import "src/assets/styles/colors";
+
+.rating {
+  &__top {
+    display: flex;
+    align-items: center;
+  }
+
+  &__top-left{
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: $middle-text;
+  }
+
+  &__top-stars{
+    display: flex;
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+
+      &:after {
+        content: '';
+        width: 100%;
+        height: 100%;
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+    }
+  }
+
+  &__stars-item {
+
+  }
+
+  .star {
+    width: 34px;
+    height: auto;
+    &.small {
+      width: 24px;
+    }
+    &.hover {
+      path {
+        fill: #EBDB2599;
+        fill-opacity: .6;
+      }
+    }
+
+    &.active {
+      path {
+        fill: #EBDB25;
+        fill-opacity: 1;
+      }
+    }
+
+    &.hover {
+      &.active {
+        path {
+          fill: #EBDB25;
+          fill-opacity: 1;
+        }
+      }
+    }
+  }
+  .btn {
+    margin-top: 16px;
+  }
+}

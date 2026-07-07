@@ -1,0 +1,69 @@
+<div class="auth-page">
+  <form
+    [formGroup]="form"
+    (ngSubmit)="sendFormData()"
+    class="auth-page__form">
+<!--    <h2 class="auth-page__form-headline">Legal•AI</h2>-->
+    <img src="assets/img/logo-login.svg" alt="Logo" class="auth-page__form-logo">
+    <p class="auth-page__form-description">{{ 'CODE.DESCRIPTION' | translate }}</p>
+    <div class="code">
+      <label class="auth-page__form-line input-block">
+        <input
+          #input1
+          formControlName="input1"
+          (input)="onInput(input1, input2)"
+          (keydown)="onKeyDown($event, input1)"
+          mask="0"
+          maxlength="1"
+          type="text"
+          inputmode="numeric"
+          class="input-block__input">
+      </label>
+      <label class="auth-page__form-line input-block">
+        <input
+          #input2
+          formControlName="input2"
+          (input)="onInput(input2, input3)"
+          (keydown)="onKeyDown($event, input2, input1)"
+          mask="0"
+          maxlength="1"
+          type="text"
+          inputmode="numeric"
+          class="input-block__input">
+      </label>
+      <label class="auth-page__form-line input-block">
+        <input
+          #input3
+          formControlName="input3"
+          (input)="onInput(input3, input4)"
+          (keydown)="onKeyDown($event, input3, input2)"
+          mask="0"
+          maxlength="1"
+          type="text"
+          inputmode="numeric"
+          class="input-block__input">
+      </label>
+      <label class="auth-page__form-line input-block">
+        <input
+          #input4
+          formControlName="input4"
+          (input)="onInput(input4)"
+          (keydown)="onKeyDown($event, input4, input3)"
+          mask="0"
+          maxlength="1"
+          type="text"
+          inputmode="numeric"
+          class="input-block__input">
+      </label>
+    </div>
+    <button
+      [disabled]="form.invalid"
+      type="submit"
+      class="btn btn-accent">
+      {{ 'REGISTER.CONTINUE' | translate }}
+    </button>
+  </form>
+  <div class="auth-page__lang">
+    <app-lang-select></app-lang-select>
+  </div>
+</div>

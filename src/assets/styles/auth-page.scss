@@ -1,0 +1,94 @@
+@import "src/assets/styles/colors";
+
+.auth-page {
+  height: 100%;
+  padding: 40px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  @media screen and (max-width: 425px) {
+    padding: 16px 0 80px;
+  }
+
+  &__form {
+    width: 100%;
+    max-width: 450px;
+    margin: 0 auto;
+    padding: 24px 32px;
+    border-radius: 12px;
+    background-color: $light-color;
+
+    @media screen and (max-width: 525px){
+      margin-top: 40px;
+    }
+    @media screen and (max-width: 425px){
+      box-shadow: none;
+      max-width: none;
+      padding: 24px 0;
+    }
+    @media screen and (max-width: 375px){
+      padding: 8px 0;
+    }
+
+  }
+  @media screen and (max-width: 768px){
+    .auth-page__form{
+      background-color: transparent;
+    }
+  }
+
+
+  &__form-headline {
+    color: $accent-color;
+    font-size: 2.4rem;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  &__form-logo {
+    width: auto;
+    height: 60px;
+    display: block;
+    object-fit: contain;
+    margin: 0 auto 10px;
+  }
+
+  &__form-description {
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: $light-dart-color;
+    text-align: center;
+    margin-bottom: 24px;
+    .link {
+      color: $accent-color;
+    }
+  }
+
+  &__form-line {
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  &__form-forgot {
+    width: max-content;
+    display: block;
+    margin-left: auto;
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: $middle-text;
+  }
+
+  .btn {
+    width: 100%;
+    margin-bottom: 16px;
+  }
+  .btn:last-child {
+    margin-bottom: 0;
+  }
+
+  &__lang {
+    margin: 20px auto;
+  }
+}

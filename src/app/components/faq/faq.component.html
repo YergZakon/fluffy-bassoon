@@ -1,0 +1,23 @@
+<div class="faq">
+  <h2 class="modal-title">{{'FAQ.TITLE' | translate}}</h2>
+  <div>
+    <div
+      *ngFor="let item of faqList"
+      [class.active]="item.id === selectedId"
+      class="faq__line">
+      <div class="faq__line-question">
+        <p class="text">{{currentLocal === 'ru' ? item.question.valueRu : item.question.valueKk}}</p>
+        <button
+          (click)="selectItem(item.id)"
+          class="faq-btn">
+          <img
+            src="assets/img/faq-icon.svg"
+            class="faq-btn__icon">
+        </button>
+      </div>
+      <div class="faq__line-answer">
+        <p class="text">{{currentLocal === 'ru' ? item.answer.valueRu : item.answer.valueKk}}</p>
+      </div>
+    </div>
+  </div>
+</div>

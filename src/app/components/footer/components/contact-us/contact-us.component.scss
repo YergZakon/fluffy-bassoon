@@ -1,0 +1,67 @@
+
+.contact-us {
+  cursor: pointer;
+  position: relative;
+
+  &.open {
+    .contact-us__icons {
+      padding: 8px 16px;
+      border: 1px solid #0B95BB;
+      max-height: 50px;
+    }
+  }
+
+  &.call {
+    .contact-us__call {
+      padding: 8px 16px;
+      max-height: 100px;
+      border: 1px solid #0B95BB;
+    }
+  }
+
+  &__name {
+
+  }
+
+  &__call,
+  &__icons {
+    max-height: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translate(-50%, -100%);
+    transition: .05s max-height ease-in-out;
+  }
+
+  &__call {
+    left: 0;
+    white-space: nowrap;
+    transform: translate(0%, -100%);
+    @media screen and (max-width: 620px){
+      left: 50%;
+      transform: translate(-50%, -100%);
+    }
+  }
+
+  &__icons-link {
+    cursor: pointer;
+
+    .icon {
+      display: block;
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+  }
+
+  &__call-link {
+    color: #0B95BB;
+  }
+}

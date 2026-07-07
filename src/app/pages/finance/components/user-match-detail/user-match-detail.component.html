@@ -1,0 +1,183 @@
+<div class="user-match-detail">
+  <div class="user-match-detail__hero" *ngIf="!isLoading && match">
+    <div>
+      <span class="user-match-detail__eyebrow">{{ 'USER_MATCH_DETAIL.EYEBROW' | translate }}</span>
+      <h2 class="user-match-detail__title">{{ match.applicationTitle || ('USER_MATCH_DETAIL.UNTITLED' | translate) }}</h2>
+      <p class="user-match-detail__description">{{ 'USER_MATCH_DETAIL.DESCRIPTION' | translate }}</p>
+    </div>
+
+    <div class="user-match-detail__hero-side">
+      <div class="user-match-detail__metric">
+        <span>{{ 'USER_MATCH_DETAIL.MATCH_STATUS' | translate }}</span>
+        <strong>{{ getMatchStatusKey() | translate }}</strong>
+      </div>
+
+      <div class="user-match-detail__metric" *ngIf="match.applicationStatus">
+        <span>{{ 'USER_MATCH_DETAIL.APPLICATION_STATUS' | translate }}</span>
+        <strong>{{ getApplicationStatusKey() | translate }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="user-match-detail__state" *ngIf="isLoading">
+    <h3>{{ 'USER_MATCH_DETAIL.LOADING_TITLE' | translate }}</h3>
+    <p>{{ 'USER_MATCH_DETAIL.LOADING_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="user-match-detail__state user-match-detail__state--danger" *ngIf="accessDenied">
+    <h3>{{ 'USER_MATCH_DETAIL.ACCESS_DENIED_TITLE' | translate }}</h3>
+    <p>{{ 'USER_MATCH_DETAIL.ACCESS_DENIED_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="user-match-detail__state user-match-detail__state--danger" *ngIf="!isLoading && hasError">
+    <h3>{{ 'USER_MATCH_DETAIL.ERROR_TITLE' | translate }}</h3>
+    <p>{{ 'USER_MATCH_DETAIL.ERROR_DESCRIPTION' | translate }}</p>
+  </div>
+
+  <div class="user-match-detail__layout" *ngIf="!isLoading && !hasError && !accessDenied && match">
+    <section class="user-match-detail__card">
+      <div class="user-match-detail__section-header">
+        <h3>{{ 'USER_MATCH_DETAIL.MAIN_TITLE' | translate }}</h3>
+        <p>{{ 'USER_MATCH_DETAIL.MAIN_HINT' | translate }}</p>
+      </div>
+
+      <div class="user-match-detail__stats">
+        <div class="user-match-detail__stat">
+          <span>{{ 'USER_MATCH_DETAIL.OFFER_STATUS' | translate }}</span>
+          <strong>{{ getOfferStatusKey() | translate }}</strong>
+        </div>
+        <div class="user-match-detail__stat">
+          <span>{{ 'USER_MATCH_DETAIL.OFFERED_AMOUNT' | translate }}</span>
+          <strong>{{ match.offeredAmount | number:'1.0-2' }}</strong>
+        </div>
+        <div class="user-match-detail__stat">
+          <span>{{ 'USER_MATCH_DETAIL.COMMISSION_PERCENT' | translate }}</span>
+          <strong>{{ match.commissionPercent }}%</strong>
+        </div>
+        <div class="user-match-detail__stat" *ngIf="match.matchedAt">
+          <span>{{ 'USER_MATCH_DETAIL.MATCHED_AT' | translate }}</span>
+          <strong>{{ match.matchedAt | date:'dd.MM.yyyy HH:mm' }}</strong>
+        </div>
+      </div>
+
+      <div class="user-match-detail__section-header">
+        <h3>{{ 'USER_MATCH_DETAIL.CONDITIONS_TITLE' | translate }}</h3>
+      </div>
+      <p class="user-match-detail__conditions">
+        {{ match.conditionsText || ('USER_MATCH_DETAIL.NO_CONDITIONS' | translate) }}
+      </p>
+
+      <div class="user-match-detail__actions">
+        <button
+          type="button"
+          class="user-match-detail__primary-button"
+          *ngIf="match.canMarkCompleted"
+          (click)="openAction('complete')">
+          {{ 'USER_MATCH_DETAIL.COMPLETE_ACTION' | translate }}
+        </button>
+
+        <button
+          type="button"
+          class="user-match-detail__danger-button"
+          *ngIf="match.canMarkBroken"
+          (click)="openAction('broken')">
+          {{ 'USER_MATCH_DETAIL.BROKEN_ACTION' | translate }}
+        </button>
+
+        <a *ngIf="match.offerId" [routerLink]="['/funding/offers', match.offerId]" class="user-match-detail__secondary-link">
+          {{ 'USER_MATCH_DETAIL.OPEN_OFFER' | translate }}
+        </a>
+        <a *ngIf="match.applicationId" [routerLink]="['/funding/applications', match.applicationId]" class="user-match-detail__secondary-link">
+          {{ 'USER_MATCH_DETAIL.OPEN_APPLICATION' | translate }}
+        </a>
+      </div>
+
+      <div class="user-match-detail__confirm" *ngIf="pendingAction">
+        <h4>{{ getActionPanelTitleKey() | translate }}</h4>
+        <p>{{ getActionPanelDescriptionKey() | translate }}</p>
+
+        <label class="user-match-detail__checkbox">
+          <input
+            type="checkbox"
+            [checked]="actionConfirmed"
+            (change)="toggleActionConfirmation($event)">
+          <span>{{ getActionCheckboxKey() | translate }}</span>
+        </label>
+
+        <p class="user-match-detail__error-text" *ngIf="actionErrorCode">
+          {{ getActionErrorKey() | translate }}
+        </p>
+
+        <div class="user-match-detail__confirm-actions">
+          <button
+            type="button"
+            class="user-match-detail__primary-button"
+            [disabled]="!actionConfirmed || isSubmittingAction"
+            (click)="submitAction()">
+            {{ (isSubmittingAction ? getActionSubmittingKey() : getActionSubmitKey()) | translate }}
+          </button>
+
+          <button
+            type="button"
+            class="user-match-detail__ghost-button"
+            [disabled]="isSubmittingAction"
+            (click)="cancelAction()">
+            {{ 'USER_MATCH_DETAIL.CANCEL_ACTION' | translate }}
+          </button>
+        </div>
+      </div>
+
+      <p class="user-match-detail__success" *ngIf="actionSuccessKey">
+        {{ actionSuccessKey | translate }}
+      </p>
+    </section>
+
+    <aside class="user-match-detail__sidebar">
+      <section class="user-match-detail__card">
+        <span class="user-match-detail__card-eyebrow">{{ 'USER_MATCH_DETAIL.CONTACTS_TITLE' | translate }}</span>
+        <p class="user-match-detail__card-text">{{ 'USER_MATCH_DETAIL.CONTACTS_HINT' | translate }}</p>
+
+        <div class="user-match-detail__contact-grid" *ngIf="hasContacts(); else noContacts">
+          <div class="user-match-detail__contact" *ngIf="match.factorCompanyName">
+            <span>{{ 'USER_MATCH_DETAIL.FACTOR_COMPANY_NAME' | translate }}</span>
+            <strong>{{ match.factorCompanyName }}</strong>
+          </div>
+          <div class="user-match-detail__contact" *ngIf="match.factorEmail">
+            <span>{{ 'USER_MATCH_DETAIL.FACTOR_EMAIL' | translate }}</span>
+            <strong>{{ match.factorEmail }}</strong>
+          </div>
+          <div class="user-match-detail__contact" *ngIf="match.factorContactPersonName">
+            <span>{{ 'USER_MATCH_DETAIL.FACTOR_CONTACT_PERSON' | translate }}</span>
+            <strong>{{ match.factorContactPersonName }}</strong>
+          </div>
+          <div class="user-match-detail__contact" *ngIf="match.factorContactPersonPhone">
+            <span>{{ 'USER_MATCH_DETAIL.FACTOR_CONTACT_PHONE' | translate }}</span>
+            <strong>{{ match.factorContactPersonPhone }}</strong>
+          </div>
+        </div>
+
+        <ng-template #noContacts>
+          <p class="user-match-detail__card-text">{{ 'USER_MATCH_DETAIL.CONTACTS_EMPTY' | translate }}</p>
+        </ng-template>
+
+        <p class="user-match-detail__card-text" *ngIf="match.contactSharedAt">
+          {{ 'USER_MATCH_DETAIL.CONTACT_SHARED_AT' | translate }}: {{ match.contactSharedAt | date:'dd.MM.yyyy HH:mm' }}
+        </p>
+      </section>
+
+      <section class="user-match-detail__card">
+        <span class="user-match-detail__card-eyebrow">{{ 'USER_MATCH_DETAIL.TIMELINE_TITLE' | translate }}</span>
+        <ul class="user-match-detail__timeline" *ngIf="match.timeline?.length; else noTimeline">
+          <li class="user-match-detail__timeline-item" *ngFor="let item of match.timeline">
+            <strong>{{ getTimelineKey(item.code) | translate }}</strong>
+            <span *ngIf="item.occurredAt">{{ item.occurredAt | date:'dd.MM.yyyy HH:mm' }}</span>
+          </li>
+        </ul>
+
+        <ng-template #noTimeline>
+          <p class="user-match-detail__card-text">{{ 'USER_MATCH_DETAIL.TIMELINE_EMPTY' | translate }}</p>
+        </ng-template>
+      </section>
+    </aside>
+  </div>
+</div>
